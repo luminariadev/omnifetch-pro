@@ -1,0 +1,22 @@
+services:
+  omnifetch-pro:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: luminariadev/omnifetch-pro:latest
+    container_name: omnifetch-pro
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./downloads:/app/downloads
+      - ./cache:/app/cache
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DOH_ENABLED=1
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://127.0.0.1:8000/api/system-info || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
