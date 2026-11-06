@@ -22,6 +22,40 @@ Built on a robust **FastAPI** backend and wrapped in the **Liquid Crystal Pro** 
 
 ---
 
+## 🖼️ Application Interface & Studio Previews
+
+<div align="center">
+
+### 1. Universal Media Downloader & In-Studio Player
+*Real-time media inspection, renditions matrix, and instant streaming player wrapped in macOS HIG glassmorphism.*
+<br/>
+<img src="docs/screenshots/universal_downloader.png" alt="Universal Downloader" width="100%" />
+
+<br/><br/>
+
+### 2. HLS Stream Capture & FFmpeg Muxer Lab
+*Multi-variant `.m3u8` manifest parsing, stream copy vs. NVIDIA NVENC GPU transcoding, and live segment capture.*
+<br/>
+<img src="docs/screenshots/hls_stream_muxer.png" alt="HLS Stream Muxer" width="100%" />
+
+<br/><br/>
+
+### 3. Queue & Active Downloads Studio
+*Real-time download task supervisor, chunk throughput monitor, and local directory dispatcher.*
+<br/>
+<img src="docs/screenshots/queue_downloads.png" alt="Queue Downloads" width="100%" />
+
+<br/><br/>
+
+### 4. Network Diagnostics & DNS-over-HTTPS (DoH) Studio
+*Google, Cloudflare, and Quad9 upstream DoH latency benchmarking and Netscape Session Cookie Importer.*
+<br/>
+<img src="docs/screenshots/network_doh_settings.png" alt="Network and DoH Diagnostics" width="100%" />
+
+</div>
+
+---
+
 ## 🎯 Key Features & Capabilities
 
 ### 1. 🎬 Universal Multi-Engine Extraction
