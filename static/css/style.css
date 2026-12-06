@@ -1,44 +1,175 @@
-/* OmniFetch PRO — Liquid Crystal Pro Design Styling */
-@layer base {
-  html, body {
-    margin: 0;
-    padding: 0;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: #faf8ff;
-    color: #131b2e;
-    -webkit-font-smoothing: antialiased;
+/* OmniFetch PRO — Liquid Glass Edition (Inspired by Company Cards Glass UI) */
+* {
+  box-sizing: border-box;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  color: #0f172a;
+  background-color: #e6e9f0;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.16) 1px, transparent 1px),
+    radial-gradient(circle at 15% 15%, rgba(255, 255, 255, 0.92), transparent 50%),
+    radial-gradient(circle at 85% 85%, rgba(199, 210, 254, 0.45), transparent 50%);
+  background-size: 44px 44px, 44px 44px, 100% 100%, 100% 100%;
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 12px;
+}
+
+@media (min-width: 768px) {
+  body {
+    padding: 28px 20px;
   }
 }
 
-/* Glassmorphism Classes */
-.glass-surface {
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.7);
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace !important;
 }
 
-.glass-card {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(32px) saturate(200%);
-  -webkit-backdrop-filter: blur(32px) saturate(200%);
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  box-shadow: 0 4px 20px -2px rgba(19, 27, 46, 0.05), 0 1px 3px 0 rgba(19, 27, 46, 0.02);
+/* Main Frosted Glass Frame */
+.glass-shell {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.68) 0%, rgba(235, 239, 248, 0.48) 100%);
+  backdrop-filter: blur(28px) saturate(140%);
+  -webkit-backdrop-filter: blur(28px) saturate(140%);
+  border-radius: 28px;
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 32px 64px -20px rgba(30, 41, 59, 0.2),
+    inset 0 2px 3px rgba(255, 255, 255, 0.95),
+    inset 0 -2px 6px rgba(148, 163, 184, 0.14);
 }
 
-.glass-inset {
-  background: rgba(15, 23, 42, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.03);
+@media (min-width: 640px) {
+  .glass-shell {
+    border-radius: 32px;
+  }
 }
 
-/* Custom Scrollbar */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.52);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 10px 25px -10px rgba(15, 23, 42, 0.08),
+    inset 0 1px 1px rgba(255, 255, 255, 0.92);
+}
+
+.glass-pill {
+  background: rgba(255, 255, 255, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+}
+
+.nav-pill-active {
+  background: linear-gradient(135deg, #635bff 0%, #4f46e5 100%);
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 0 8px 18px -6px rgba(79, 70, 229, 0.5);
+}
+
+.nav-pill-active #badgeQueueCount {
+  background: rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+}
+
+/* Holographic Quick-Engine Cards */
+.holo-card {
+  border-radius: 20px;
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  box-shadow:
+    0 14px 28px -12px rgba(79, 70, 229, 0.22),
+    inset 0 1px 2px rgba(255, 255, 255, 0.9);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.holo-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 20px 32px -12px rgba(79, 70, 229, 0.32);
+}
+
+.holo-tiktok {
+  background:
+    radial-gradient(circle at 20% 20%, rgba(125, 211, 252, 0.92), transparent 55%),
+    radial-gradient(circle at 80% 30%, rgba(244, 114, 182, 0.68), transparent 55%),
+    radial-gradient(circle at 50% 90%, rgba(167, 243, 208, 0.85), transparent 60%),
+    linear-gradient(135deg, #93c5fd 0%, #c4b5fd 48%, #fbcfe8 75%, #99f6e4 100%);
+}
+
+.holo-meta {
+  background:
+    radial-gradient(circle at 15% 85%, rgba(79, 70, 229, 0.92), transparent 60%),
+    radial-gradient(circle at 85% 20%, rgba(165, 243, 252, 0.95), transparent 55%),
+    linear-gradient(135deg, #4f46e5 0%, #6366f1 42%, #7dd3fc 80%, #bae6fd 100%);
+}
+
+.holo-stream {
+  background:
+    radial-gradient(circle at 15% 25%, rgba(147, 197, 253, 0.92), transparent 55%),
+    radial-gradient(circle at 75% 45%, rgba(249, 168, 212, 0.72), transparent 55%),
+    radial-gradient(circle at 85% 90%, rgba(253, 230, 138, 0.75), transparent 55%),
+    linear-gradient(135deg, #93c5fd 0%, #c4b5fd 50%, #e0f2fe 100%);
+}
+
+/* Glowing Dark Metal Card (for Cookie / Private Access Card) */
+.metal-promo-wrap {
+  padding: 3px;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #a5f3fc, #818cf8, #f472b6, #fde68a, #60a5fa);
+  box-shadow:
+    0 16px 32px -10px rgba(99, 102, 241, 0.42),
+    0 0 20px rgba(168, 85, 247, 0.25);
+}
+
+.metal-promo-inner {
+  border-radius: 21px;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(129, 140, 248, 0.35), transparent 50%),
+    linear-gradient(145deg, #2b2a4c 0%, #1e1b38 60%, #312e59 100%);
+}
+
+/* Hide scrollbars cleanly */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* View container transitions */
+.view-container {
+  display: none;
+}
+
+.view-container.active {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  animation: fadeUp 0.25s ease-out;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Custom sleek scrollbar inside tables/lists */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(110, 120, 129, 0.25);
+  background: rgba(100, 116, 139, 0.25);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-track {

@@ -15,7 +15,7 @@
 
 **OmniFetch PRO** is an enterprise-grade, privacy-first media ingestion engine and live HLS stream muxer designed to extract, transcode, and archive high-definition video and audio streams from modern web platforms. 
 
-Built on a robust **FastAPI** backend and wrapped in the **Liquid Crystal Pro** glassmorphism interface (inspired by Apple macOS HIG), OmniFetch PRO solves the three hardest problems in web media extraction:
+Built on a robust **FastAPI** backend and wrapped in a clean, minimal **Liquid Glass** interface, OmniFetch PRO solves the three hardest problems in web media extraction:
 1. **Aggressive Anti-Hotlinking & CDN 403 Forbidden**: Solved via built-in reverse proxying, `no-referrer` isolation, and dynamic vector fallback posters.
 2. **Login-Walls & Ephemeral Stories**: Solved via a built-in Netscape `cookies.txt` Session Importer for authenticated Instagram & Facebook extraction.
 3. **ISP DNS Hijacking & Censorship**: Solved via native **DNS-over-HTTPS (DoH)** resolver integration (Google, Cloudflare, Quad9) with real-time latency diagnostics.
@@ -26,29 +26,29 @@ Built on a robust **FastAPI** backend and wrapped in the **Liquid Crystal Pro** 
 
 <div align="center">
 
-### 1. Universal Media Downloader & In-Studio Player
-*Real-time media inspection, renditions matrix, and instant streaming player wrapped in macOS HIG glassmorphism.*
+### 1. Universal Media Downloader & Preview Studio
+*Clean Liquid Glass sniffer bar, holographic platform quick-presets, instant media preview, and one-click download actions.*
 <br/>
 <img src="docs/screenshots/universal_downloader.png" alt="Universal Downloader" width="100%" />
 
 <br/><br/>
 
-### 2. HLS Stream Capture & FFmpeg Muxer Lab
-*Multi-variant `.m3u8` manifest parsing, stream copy vs. NVIDIA NVENC GPU transcoding, and live segment capture.*
+### 2. HLS Stream Capture & FFmpeg Muxer
+*Multi-variant `.m3u8` manifest parsing and lossless stream copy or GPU NVENC transcoding into MP4, MKV, or TS.*
 <br/>
 <img src="docs/screenshots/hls_stream_muxer.png" alt="HLS Stream Muxer" width="100%" />
 
 <br/><br/>
 
-### 3. Queue & Active Downloads Studio
-*Real-time download task supervisor, chunk throughput monitor, and local directory dispatcher.*
+### 3. Queue & Active Downloads
+*Clean download task tracker with platform filters, search, pause/resume controls, and completion history.*
 <br/>
 <img src="docs/screenshots/queue_downloads.png" alt="Queue Downloads" width="100%" />
 
 <br/><br/>
 
-### 4. Network Diagnostics & DNS-over-HTTPS (DoH) Studio
-*Google, Cloudflare, and Quad9 upstream DoH latency benchmarking and Netscape Session Cookie Importer.*
+### 4. Network & Cookie Session Settings
+*Google, Cloudflare, and Quad9 upstream DoH latency benchmarking, download folder settings, and Netscape `cookies.txt` importer.*
 <br/>
 <img src="docs/screenshots/network_doh_settings.png" alt="Network and DoH Diagnostics" width="100%" />
 

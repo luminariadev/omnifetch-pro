@@ -1,1395 +1,723 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="utf-8"/>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0"/>
-  <meta name="referrer" content="no-referrer"/>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="referrer" content="no-referrer" />
   <title>OmniFetch PRO — Universal Video Downloader & HLS Muxer</title>
-  
-  <!-- Material Symbols & Typography -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-  <link rel="stylesheet" href="/static/css/style.css"/>
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          colors: {
-            "surface": "#faf8ff",
-            "surface-dim": "#d2d9f4",
-            "surface-bright": "#faf8ff",
-            "surface-container-lowest": "#ffffff",
-            "surface-container-low": "#f2f3ff",
-            "surface-container": "#eaedff",
-            "surface-container-high": "#e2e7ff",
-            "surface-container-highest": "#dae2fd",
-            "on-surface": "#131b2e",
-            "on-surface-variant": "#3e4850",
-            "inverse-surface": "#283044",
-            "inverse-on-surface": "#eef0ff",
-            "outline": "#6e7881",
-            "outline-variant": "#bec8d2",
-            "surface-tint": "#006591",
-            "primary": "#006591",
-            "on-primary": "#ffffff",
-            "primary-container": "#0ea5e9",
-            "on-primary-container": "#003751",
-            "inverse-primary": "#89ceff",
-            "secondary": "#6b38d4",
-            "on-secondary": "#ffffff",
-            "secondary-container": "#8455ef",
-            "on-secondary-container": "#fffbff",
-            "tertiary": "#855300",
-            "on-tertiary": "#ffffff",
-            "tertiary-container": "#d88a00",
-            "on-tertiary-container": "#4a2c00",
-            "error": "#ba1a1a",
-            "on-error": "#ffffff",
-            "error-container": "#ffdad6",
-            "on-error-container": "#93000a",
-            "primary-fixed": "#c9e6ff",
-            "primary-fixed-dim": "#89ceff",
-            "on-primary-fixed": "#001e2f",
-            "on-primary-fixed-variant": "#004c6e",
-            "secondary-fixed": "#e9ddff",
-            "secondary-fixed-dim": "#d0bcff",
-            "on-secondary-fixed": "#23005c",
-            "on-secondary-fixed-variant": "#5516be",
-            "tertiary-fixed": "#ffddb8",
-            "tertiary-fixed-dim": "#ffb95f",
-            "background": "#faf8ff",
-            "on-background": "#131b2e"
-          },
-          borderRadius: {
-            "DEFAULT": "1rem",
-            "lg": "2rem",
-            "xl": "3rem",
-            "full": "9999px"
-          },
-          fontFamily: {
-            sans: ["Inter", "sans-serif"],
-            mono: ["JetBrains Mono", "monospace"]
-          }
-        }
-      }
-    };
-  </script>
-
-  <style>
-    body {
-      background-color: #faf8ff;
-      background-image: 
-        radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.08) 0px, transparent 50%),
-        radial-gradient(at 100% 0%, rgba(132, 85, 239, 0.08) 0px, transparent 50%),
-        radial-gradient(at 50% 100%, rgba(14, 165, 233, 0.05) 0px, transparent 50%);
-      background-attachment: fixed;
-      overflow-x: hidden;
-      max-width: 100vw;
-    }
-    .glass-surface {
-      background: rgba(255, 255, 255, 0.75);
-      backdrop-filter: blur(28px) saturate(190%);
-      -webkit-backdrop-filter: blur(28px) saturate(190%);
-      border: 1px solid rgba(255, 255, 255, 0.7);
-    }
-    .glass-card {
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(32px) saturate(200%);
-      -webkit-backdrop-filter: blur(32px) saturate(200%);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 4px 20px -2px rgba(19, 27, 46, 0.05), 0 1px 3px 0 rgba(19, 27, 46, 0.02);
-    }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    .nav-tab.active {
-      background: #006591;
-      color: #ffffff;
-      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
-      font-weight: 600;
-    }
-    .nav-tab:not(.active) {
-      color: #3e4850;
-    }
-    .nav-tab:not(.active):hover {
-      color: #131b2e;
-      background: #eaedff;
-    }
-    .view-container {
-      display: none;
-    }
-    .view-container.active {
-      display: block;
-      animation: fadeIn 0.25s ease-out;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-  </style>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
 </head>
-<body class="text-on-surface antialiased selection:bg-primary-fixed selection:text-on-primary-fixed min-h-screen flex flex-col">
+<body>
 
-  <!-- ================= TOP NAVIGATION / HEADER ================= -->
-  <header class="fixed top-0 left-0 right-0 h-16 bg-surface/85 backdrop-blur-2xl z-50 border-b border-surface-container-high/60 shadow-[0_4px_30px_rgba(19,27,46,0.04)]">
-    <div class="w-full h-full px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-3">
-      
-      <!-- Left: Brand -->
-      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-        <div class="hidden sm:flex items-center gap-1.5 px-2 py-1.5 rounded-full bg-surface-container-low/70 border border-outline-variant/30">
-          <span class="w-2.5 h-2.5 rounded-full bg-error inline-block shadow-[0_0_6px_rgba(186,26,26,0.5)]"></span>
-          <span class="w-2.5 h-2.5 rounded-full bg-tertiary-container inline-block shadow-[0_0_6px_rgba(216,138,0,0.5)]"></span>
-          <span class="w-2.5 h-2.5 rounded-full bg-primary-container inline-block shadow-[0_0_6px_rgba(14,165,233,0.5)]"></span>
-        </div>
-        
-        <div class="flex items-center gap-2 cursor-pointer select-none" onclick="switchTab('universal-downloader')">
-          <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-primary to-primary-container flex items-center justify-center text-white shadow-md">
-            <span class="material-symbols-outlined text-[20px]">download_for_offline</span>
-          </div>
-          <div class="flex flex-col">
-            <div class="flex items-center gap-1.5">
-              <span class="text-[14px] sm:text-[15px] font-bold tracking-tight text-on-surface leading-tight">OmniFetch PRO</span>
-              <span class="text-[9px] sm:text-[10px] px-1.5 py-0.2 rounded-full bg-primary-fixed text-on-primary-fixed font-bold leading-tight">v4.19</span>
-            </div>
-            <span class="text-[9px] sm:text-[10px] text-outline leading-tight hidden xs:inline">Universal Video & HLS Muxer</span>
-          </div>
-        </div>
+  <!-- Mobile & Quick Navigation Drawer Overlay -->
+  <div id="drawerOverlay" class="fixed inset-0 bg-slate-900/30 backdrop-blur-sm z-40 hidden" onclick="toggleMenuDrawer()"></div>
+  <aside id="menuDrawer" class="fixed top-0 right-0 h-full w-72 bg-white/85 backdrop-blur-2xl border-l border-white/80 shadow-2xl z-50 translate-x-full transition-transform duration-300 p-6 flex flex-col justify-between">
+    <div>
+      <div class="flex items-center justify-between mb-6">
+        <span class="font-bold text-slate-900 text-lg">OmniFetch Menu</span>
+        <button type="button" onclick="toggleMenuDrawer()" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 hover:bg-slate-200 transition">✕</button>
       </div>
-
-      <!-- Center: Desktop Capsule Navigation -->
-      <nav class="hidden lg:flex items-center p-1 rounded-full bg-surface-container-low/90 backdrop-blur-xl border border-white/70 shadow-[inset_0_1px_2px_rgba(255,255,255,0.8),0_2px_8px_rgba(19,27,46,0.03)] gap-1 shrink-0">
-        <button class="nav-tab active flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all text-xs font-semibold" data-target="universal-downloader">
-          <span class="material-symbols-outlined text-[17px]">travel_explore</span>
-          <span>Universal Downloader</span>
-          <span class="text-[10px] px-1.5 py-0.2 rounded-full bg-primary-fixed text-on-primary-fixed font-bold">4K</span>
+      <div class="space-y-2">
+        <button type="button" onclick="switchTab('universal-downloader'); toggleMenuDrawer()" class="w-full text-left px-4 py-3 rounded-2xl text-sm font-semibold hover:bg-indigo-50 text-slate-800 flex items-center justify-between transition">
+          <span>Downloader</span><span>→</span>
         </button>
-        <button class="nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all text-xs font-medium" data-target="hls-stream-muxer">
-          <span class="material-symbols-outlined text-[17px] text-secondary">layers</span>
-          <span>HLS Stream Muxer</span>
-          <span class="text-[10px] px-1.5 py-0.2 rounded-full bg-secondary-fixed text-on-secondary-fixed font-bold">LIVE</span>
+        <button type="button" onclick="switchTab('hls-stream-muxer'); toggleMenuDrawer()" class="w-full text-left px-4 py-3 rounded-2xl text-sm font-semibold hover:bg-indigo-50 text-slate-800 flex items-center justify-between transition">
+          <span>HLS Muxer</span><span>→</span>
         </button>
-        <button class="nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all text-xs font-medium" data-target="queue-downloads">
-          <span class="material-symbols-outlined text-[17px] text-tertiary-container">dataset</span>
-          <span>Queue & Downloads</span>
-          <span class="text-[10px] px-1.5 py-0.2 rounded-full bg-primary-container text-white font-bold" id="badgeQueueCount">0</span>
+        <button type="button" onclick="switchTab('queue-downloads'); toggleMenuDrawer()" class="w-full text-left px-4 py-3 rounded-2xl text-sm font-semibold hover:bg-indigo-50 text-slate-800 flex items-center justify-between transition">
+          <span>Queue & Downloads</span><span>→</span>
         </button>
-        <button class="nav-tab flex items-center gap-1.5 px-3.5 py-1.5 rounded-full transition-all text-xs font-medium" data-target="network-doh-settings">
-          <span class="material-symbols-outlined text-[17px] text-on-surface-variant">tune</span>
-          <span>Network & DoH Settings</span>
-        </button>
-      </nav>
-
-      <!-- Right: Status Readouts -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <div class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-lowest/90 border border-outline-variant/30 text-on-surface text-[11px] font-mono shadow-xs">
-          <span class="material-symbols-outlined text-[14px] text-primary">swap_vert</span>
-          <span class="text-primary font-semibold" id="topBandwidthReadout">↓ 42.8 MB/s</span>
-        </div>
-        
-        <div class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high/80 text-on-surface text-xs border border-outline-variant/20">
-          <span class="w-2 h-2 rounded-full bg-primary-container animate-pulse shadow-[0_0_6px_rgba(14,165,233,0.8)]"></span>
-          <span class="text-[11px] font-medium">FastAPI Engine</span>
-        </div>
-
-        <div class="hidden md:flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant text-[11px] border border-outline-variant/20 cursor-pointer" onclick="switchTab('network-doh-settings')">
-          <span class="material-symbols-outlined text-[14px] text-secondary">shield</span>
-          <span id="topDohBadge">DoH: 8.8.8.8</span>
-        </div>
-
-        <div class="hidden md:flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border cursor-pointer transition-all" id="topCookiePill" onclick="switchTab('network-doh-settings')">
-          <span class="material-symbols-outlined text-[14px]">cookie</span>
-          <span id="topCookieText">Cookies: Checking...</span>
-        </div>
-
-        <button class="w-8 h-8 rounded-full bg-surface-container-low hover:bg-surface-container flex items-center justify-center text-on-surface-variant transition-colors" title="Settings" onclick="switchTab('network-doh-settings')">
-          <span class="material-symbols-outlined text-[18px]">settings</span>
+        <button type="button" onclick="switchTab('network-doh-settings'); toggleMenuDrawer()" class="w-full text-left px-4 py-3 rounded-2xl text-sm font-semibold hover:bg-indigo-50 text-slate-800 flex items-center justify-between transition">
+          <span>Network & Cookies</span><span>→</span>
         </button>
       </div>
-
     </div>
-
-    <!-- Mobile Sub-Nav Bar (Horizontally scrollable capsule) -->
-    <div class="lg:hidden flex items-center overflow-x-auto px-3 py-1.5 border-t border-surface-container-high/40 bg-surface/95 backdrop-blur-xl gap-1.5 no-scrollbar">
-      <button class="nav-tab active flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold shrink-0" data-target="universal-downloader">
-        <span class="material-symbols-outlined text-[15px]">travel_explore</span>
-        <span>Downloader</span>
-      </button>
-      <button class="nav-tab flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shrink-0" data-target="hls-stream-muxer">
-        <span class="material-symbols-outlined text-[15px] text-secondary">layers</span>
-        <span>HLS Muxer</span>
-      </button>
-      <button class="nav-tab flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shrink-0" data-target="queue-downloads">
-        <span class="material-symbols-outlined text-[15px] text-tertiary-container">dataset</span>
-        <span>Queue (<span id="badgeQueueCountMobile">0</span>)</span>
-      </button>
-      <button class="nav-tab flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium shrink-0" data-target="network-doh-settings">
-        <span class="material-symbols-outlined text-[15px]">tune</span>
-        <span>DoH & Cookies</span>
-      </button>
+    <div class="p-4 rounded-2xl bg-indigo-50/85 border border-indigo-100">
+      <p class="text-xs font-bold text-indigo-950">Butuh unduh Story IG/FB?</p>
+      <p class="text-[11px] text-indigo-700 mt-1">Impor file <code class="font-mono font-semibold">cookies.txt</code> Netscape di tab Network &amp; Cookies.</p>
     </div>
-  </header>
+  </aside>
 
-  <!-- ================= MAIN CONTENT VIEWS ================= -->
-  <main class="w-full pt-28 lg:pt-20 pb-16 flex-1 min-h-screen">
-    
-    <!-- ----------------------------------------------------------------- -->
-    <!-- VIEW 1: UNIVERSAL DOWNLOADER                                      -->
-    <!-- ----------------------------------------------------------------- -->
-    <div id="view-universal-downloader" class="view-container active px-3 sm:px-6 lg:px-8 py-3 max-w-[1720px] mx-auto space-y-5">
-      
-      <!-- Top Hero Sniffer Bar -->
-      <section class="flex flex-col gap-2.5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+  <!-- Main Glass Dashboard Shell -->
+  <div class="glass-shell w-full max-w-[960px] p-4 sm:p-6 md:p-7 flex flex-col gap-5">
+
+    <!-- ================= TOP HEADER ================= -->
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 cursor-pointer select-none" onclick="switchTab('universal-downloader')">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-[#635bff] to-[#4f46e5] text-white font-extrabold text-base flex items-center justify-center shadow-md shadow-indigo-500/30">
+          <span class="material-symbols-outlined text-[20px]">download</span>
+        </div>
+        <div>
           <div class="flex items-center gap-2">
-            <div class="w-7 h-7 rounded-full bg-primary-fixed flex items-center justify-center shadow-xs">
-              <span class="material-symbols-outlined text-primary text-[17px]">satellite_alt</span>
-            </div>
-            <h1 class="text-base sm:text-lg font-bold tracking-tight text-on-surface">Universal Ingestion & Stream Sniffer</h1>
-            <span class="text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-medium">v4.19</span>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 leading-none">OmniFetch PRO</h1>
+            <span class="px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-700 text-[10px] font-bold">v4.19</span>
           </div>
-          <div class="flex items-center justify-between sm:justify-end gap-3 text-xs text-outline font-mono">
-            <span class="flex items-center gap-1 text-primary text-[11px] sm:text-xs">
-              <span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
-              Google DoH Bypass: READY
-            </span>
-            <button class="text-primary hover:underline font-sans font-medium flex items-center gap-1 text-[11px] sm:text-xs" id="btnToggleBatch">
-              <span class="material-symbols-outlined text-[14px]">dynamic_feed</span>
-              <span id="batchToggleLabel">Batch URLs</span>
+          <p class="text-[11px] text-slate-500 mt-0.5 hidden sm:block">Universal Media Downloader &amp; HLS Muxer</p>
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="flex items-center gap-2.5 order-3 sm:order-2 w-full sm:w-auto">
+        <div class="glass-pill flex items-center gap-2 px-3.5 py-2 rounded-full flex-1 sm:w-64">
+          <input id="globalSearch" type="text" placeholder="Cari riwayat atau queue..." class="bg-transparent text-xs sm:text-sm text-slate-800 placeholder-slate-400 outline-none w-full" />
+          <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+        </div>
+      </div>
+
+      <!-- Status Pill + Avatar + Hamburger -->
+      <div class="flex items-center gap-2 order-2 sm:order-3">
+        <button type="button" id="topCookiePill" onclick="switchTab('network-doh-settings')" class="hidden md:flex items-center gap-1.5 glass-pill px-3 py-1.5 rounded-full text-[11px] font-semibold text-slate-700 hover:bg-white transition" title="Session Cookie Status">
+          <span class="w-2 h-2 rounded-full bg-slate-400" id="topCookieDot"></span>
+          <span id="topCookieText">Cookies: Kosong</span>
+        </button>
+
+        <button type="button" onclick="switchTab('network-doh-settings')" title="Network & DoH Settings" class="w-9 h-9 rounded-full border-2 border-white shadow-sm bg-indigo-100 text-indigo-700 flex items-center justify-center hover:bg-indigo-200 transition">
+          <span class="material-symbols-outlined text-[18px]">shield</span>
+        </button>
+
+        <button type="button" onclick="toggleMenuDrawer()" title="Open Menu" class="w-9 h-9 rounded-xl hover:bg-white/60 flex items-center justify-center text-slate-800 transition">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= NAVIGATION PILLS ROW ================= -->
+    <nav class="flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
+        <button type="button" data-target="universal-downloader" class="nav-tab nav-pill-active px-4 py-2 rounded-full text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+          Downloader
+        </button>
+        <button type="button" data-target="hls-stream-muxer" class="nav-tab glass-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-slate-700 hover:bg-white/80 whitespace-nowrap transition">
+          HLS Muxer
+        </button>
+        <button type="button" data-target="queue-downloads" class="nav-tab glass-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-slate-700 hover:bg-white/80 whitespace-nowrap transition flex items-center gap-1.5">
+          <span>Queue</span>
+          <span id="badgeQueueCount" class="px-1.5 py-0.2 rounded-full bg-indigo-500/15 text-indigo-700 text-[10px] font-bold">0</span>
+        </button>
+        <button type="button" data-target="network-doh-settings" class="nav-tab glass-pill px-4 py-2 rounded-full text-xs sm:text-sm font-medium text-slate-700 hover:bg-white/80 whitespace-nowrap transition">
+          Network &amp; Cookies
+        </button>
+      </div>
+
+      <!-- Mini DoH Status + Clear Filter Pill -->
+      <div class="hidden sm:flex items-center gap-2 glass-pill px-3 py-1.5 rounded-full text-slate-600 text-xs shrink-0">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+        <span id="topDohBadge" class="font-medium">DoH: 8.8.8.8</span>
+        <span class="text-slate-300">|</span>
+        <button type="button" onclick="clearGlobalSearch()" title="Clear search" class="hover:text-slate-900 text-xs font-bold">✕</button>
+      </div>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 1: UNIVERSAL DOWNLOADER                              -->
+    <!-- ========================================================= -->
+    <section id="view-universal-downloader" class="view-container active">
+
+      <!-- 1. URL Sniffer + Compact Status Summary (like KPI Banner) -->
+      <div class="glass-panel rounded-[24px] p-4 sm:p-5 flex flex-col gap-4">
+        <form id="formSingleAnalyze" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <div class="glass-pill flex items-center gap-2 px-3.5 py-2.5 rounded-2xl sm:rounded-full flex-1 min-w-0 focus-within:ring-2 focus-within:ring-indigo-400/50 transition">
+            <span class="material-symbols-outlined text-indigo-600 text-[19px] shrink-0">link</span>
+            <input
+              id="urlInput"
+              type="text"
+              class="bg-transparent text-xs sm:text-sm text-slate-900 placeholder-slate-400 outline-none w-full min-w-0"
+              placeholder="Tempel tautan TikTok, Instagram, Facebook, YouTube, WhatsApp, atau .m3u8..."
+              required
+              autocomplete="off"
+            />
+            <button type="button" id="btnPasteUrl" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 shrink-0 transition" title="Paste Clipboard">
+              Paste
             </button>
           </div>
-        </div>
 
-        <!-- URL Input Bar (Mobile-Optimized) -->
-        <form id="formSingleAnalyze" class="w-full relative group">
-          <div class="p-1 sm:p-1.5 rounded-2xl sm:rounded-full bg-surface-container-lowest/90 backdrop-blur-2xl shadow-[0_8px_24px_rgba(19,27,46,0.06)] flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 border border-white/80 transition-all focus-within:shadow-[0_12px_32px_rgba(14,165,233,0.18)] focus-within:border-primary-container">
-            <div class="flex items-center flex-1 min-w-0 pl-2.5 sm:pl-3">
-              <span class="material-symbols-outlined text-primary text-[20px] shrink-0 mr-1.5">link</span>
-              <input 
-                id="urlInput"
-                type="text" 
-                class="w-full bg-transparent py-2 px-1 text-on-surface text-xs sm:text-sm focus:outline-none placeholder:text-outline/70 truncate"
-                placeholder="Paste URL from TikTok, IG Reels, FB, YouTube, WhatsApp Status, or .m3u8..."
-                required
-                autocomplete="off"
-              />
-            </div>
-            
-            <div class="flex items-center gap-1.5 p-1 pt-0 sm:pt-1 justify-end shrink-0">
-              <button 
-                type="button" 
-                id="btnPasteUrl"
-                class="flex items-center gap-1 px-3 py-2 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface transition-all text-xs font-medium shadow-xs"
-                title="Paste from Clipboard"
-              >
-                <span class="material-symbols-outlined text-[15px]">content_paste</span>
-                <span class="hidden xs:inline">Paste</span>
-              </button>
-              <button 
-                type="submit" 
-                id="btnAnalyze"
-                class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-4 sm:px-6 py-2 rounded-full bg-gradient-to-r from-primary-container via-primary to-surface-tint hover:opacity-95 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold shadow-[0_4px_14px_rgba(14,165,233,0.35)] transition-all"
-              >
-                <span class="material-symbols-outlined text-[17px]">satellite_alt</span>
-                <span id="analyzeBtnText">Analyze Media</span>
-              </button>
-            </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="submit" id="btnAnalyze" class="nav-pill-active flex-1 sm:flex-initial px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold flex items-center justify-center gap-1.5 hover:opacity-95 active:scale-[0.98] transition">
+              <span class="material-symbols-outlined text-[17px]">search</span>
+              <span id="analyzeBtnText">Analyze</span>
+            </button>
+            <button type="button" id="btnToggleBatch" class="glass-pill px-3.5 py-2.5 rounded-full text-xs font-semibold text-slate-700 hover:bg-white transition shrink-0" title="Batch Multi-Link">
+              Batch
+            </button>
           </div>
         </form>
 
-        <!-- Batch Panel -->
-        <div id="batchPanel" class="hidden p-3.5 sm:p-4 rounded-2xl bg-surface-container-lowest/90 border border-white/80 shadow-md flex-col gap-2.5 transition-all">
+        <!-- Collapsible Batch Panel -->
+        <div id="batchPanel" class="hidden flex-col gap-2.5 pt-2 border-t border-slate-200/60">
           <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="material-symbols-outlined text-secondary text-[18px]">dynamic_feed</span>
-              <span class="text-xs sm:text-sm font-bold text-on-surface">Batch Multi-Link Extractor</span>
-              <span class="text-[10px] text-outline">(1 URL per baris)</span>
-            </div>
-            <button type="button" class="text-xs text-outline hover:text-on-surface" id="btnCloseBatch">Tutup</button>
+            <span class="text-xs font-bold text-slate-800">Batch Multi-Link (1 URL per baris)</span>
+            <button type="button" id="btnCloseBatch" class="text-xs text-slate-500 hover:text-slate-800">Tutup</button>
           </div>
-          <textarea 
-            id="batchUrlsInput" 
-            rows="3" 
-            class="w-full p-2.5 rounded-xl bg-surface-container-low/80 border border-surface-container-high/60 text-xs font-mono text-on-surface focus:outline-none focus:bg-white placeholder:text-outline"
-            placeholder="https://www.tiktok.com/@user/video/...&#10;https://www.instagram.com/reel/...&#10;https://facebook.com/watch/?v=..."
+          <textarea
+            id="batchUrlsInput"
+            rows="3"
+            class="w-full p-3 rounded-2xl bg-white/70 border border-white text-xs font-mono text-slate-800 outline-none focus:ring-2 focus:ring-indigo-300"
+            placeholder="https://www.tiktok.com/@user/video/...&#10;https://www.instagram.com/reel/...&#10;https://www.facebook.com/watch/?v=..."
           ></textarea>
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
-            <label class="flex items-center gap-2 text-xs text-on-surface-variant cursor-pointer">
-              <input type="checkbox" id="chkBatchIncludeImages" class="rounded text-primary focus:ring-0"/>
-              <span>Sertakan Gambar / Carousel Foto</span>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input type="checkbox" id="chkBatchIncludeImages" class="rounded text-indigo-600 focus:ring-0" />
+              <span>Sertakan foto / carousel</span>
             </label>
-            <button 
-              type="button" 
-              id="btnStartBatchAnalyze"
-              class="px-5 py-2 rounded-full bg-secondary text-white text-xs font-semibold shadow-md hover:brightness-105 active:scale-95 transition-all flex items-center justify-center gap-1.5"
-            >
-              <span class="material-symbols-outlined text-[15px]">play_arrow</span>
+            <button type="button" id="btnStartBatchAnalyze" class="nav-pill-active px-4 py-2 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5">
               <span>Proses Semua Link</span>
             </button>
           </div>
         </div>
 
-        <!-- Platform Quick Badges (Wrap smoothly) -->
-        <div class="flex flex-wrap items-center gap-1.5 text-xs">
-          <span class="text-outline uppercase tracking-wider text-[10px] font-semibold mr-1">Auto-Detect:</span>
-          
-          <button type="button" class="preset-chip flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed font-medium shadow-xs hover:bg-primary-fixed-dim transition-colors text-[11px]" data-sample="https://www.tiktok.com/@alexandra_design/video/7391829481928">
-            <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
-            <span class="font-bold">TikTok</span>
-            <span class="text-[9px] px-1 rounded bg-white/80 text-primary font-mono font-bold">No Watermark</span>
-          </button>
-          
-          <button type="button" class="preset-chip flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-colors font-medium text-[11px]" data-sample="https://www.instagram.com/reels/">
-            <span class="material-symbols-outlined text-[13px] text-secondary">camera</span>
-            <span>Instagram</span>
-          </button>
-
-          <button type="button" class="preset-chip flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-colors font-medium text-[11px]" data-sample="https://www.facebook.com/watch/?v=">
-            <span class="material-symbols-outlined text-[13px] text-primary">smart_display</span>
-            <span>Facebook 1080p</span>
-          </button>
-
-          <button type="button" class="preset-chip flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-colors font-medium text-[11px]" data-sample="https://mmg.whatsapp.net/v/sample_status">
-            <span class="material-symbols-outlined text-[13px] text-tertiary">chat</span>
-            <span>WhatsApp Status</span>
-          </button>
-
-          <button type="button" class="preset-chip flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant hover:bg-surface-container transition-colors font-medium text-[11px]" data-sample="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8">
-            <span class="material-symbols-outlined text-[13px] text-secondary">layers</span>
-            <span>HLS .m3u8</span>
-          </button>
+        <!-- Clean 3-Stat Overview Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 border-t border-slate-200/50 text-left">
+          <div>
+            <p class="text-[11px] font-medium text-slate-500">Extraction Engine</p>
+            <p class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">yt-dlp + FastAPI</p>
+            <p class="text-[11px] text-emerald-600 font-semibold">Watermark-free ready</p>
+          </div>
+          <div>
+            <p class="text-[11px] font-medium text-slate-500">DNS-over-HTTPS</p>
+            <p class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5" id="overviewDohText">Google 8.8.8.8</p>
+            <p class="text-[11px] text-slate-400">ISP block bypass active</p>
+          </div>
+          <div class="cursor-pointer" onclick="switchTab('network-doh-settings')">
+            <p class="text-[11px] font-medium text-slate-500">Meta Session (IG / FB)</p>
+            <p class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5" id="overviewCookieText">Public Mode</p>
+            <p class="text-[11px] text-indigo-600 font-semibold hover:underline">Kelola cookies.txt →</p>
+          </div>
         </div>
-      </section>
+      </div>
 
-      <!-- SECTION 2: Media Studio Card (Mobile Friendly & Guaranteed Preview) -->
-      <section id="mediaStudioCard" class="w-full rounded-2xl bg-surface-container-lowest/85 backdrop-blur-3xl shadow-[0_12px_36px_-8px_rgba(19,27,46,0.07)] p-3.5 sm:p-5 lg:p-6 flex flex-col xl:flex-row gap-5 border border-white/80 transition-all">
-        
-        <!-- Left: Media Preview Vessel -->
-        <div class="w-full xl:w-[360px] shrink-0 flex flex-col gap-2.5">
-          <div class="relative w-full aspect-video sm:aspect-[9/16] max-h-[280px] sm:max-h-[440px] rounded-2xl overflow-hidden bg-inverse-surface shadow-md group flex items-center justify-center">
-            
-            <!-- Video Player (Live Streaming via /api/preview) -->
-            <video id="studioVideoPlayer" class="w-full h-full object-cover hidden" controls playsinline></video>
-            
-            <!-- Thumbnail Image with Anti-Hotlinking & Error Fallback -->
-            <img 
-              id="studioThumbnailImg" 
-              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" 
-              src="" 
+      <!-- 2. Three Holographic Quick-Preset Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Card 1: TikTok -->
+        <div class="flex flex-col gap-1.5">
+          <div class="flex justify-end">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-500/35 text-white backdrop-blur-sm">No Watermark</span>
+          </div>
+          <div class="preset-chip holo-card holo-tiktok p-4 h-[136px] flex flex-col justify-between cursor-pointer" data-sample="https://www.tiktok.com/@alexandra_design/video/7391829481928">
+            <div class="flex items-center justify-between">
+              <span class="text-white font-bold text-sm drop-shadow-sm">TikTok HD</span>
+              <span class="w-6 h-6 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-bold shadow-sm">✓</span>
+            </div>
+            <div class="flex items-end justify-between">
+              <div class="text-slate-900/90">
+                <p class="text-xs font-bold">MP4 &amp; Audio MP3</p>
+                <p class="text-[10px] text-slate-700">100% public links</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-white/90 text-slate-900 text-[11px] font-bold shadow-sm">Try Demo</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Instagram & Facebook -->
+        <div class="flex flex-col gap-1.5">
+          <div class="flex justify-end">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/60 text-white backdrop-blur-sm">Reels &amp; Story</span>
+          </div>
+          <div class="preset-chip holo-card holo-meta p-4 h-[136px] flex flex-col justify-between cursor-pointer" data-sample="https://www.instagram.com/reels/">
+            <div class="flex items-center justify-between">
+              <span class="text-white font-bold text-sm drop-shadow-sm">Instagram &amp; FB</span>
+              <span class="text-white/90 font-bold text-xs">Meta</span>
+            </div>
+            <div class="flex items-end justify-between">
+              <div class="text-white/95">
+                <p class="text-xs font-bold">Reels, Story, Feed</p>
+                <p class="text-[10px] text-white/80">Supports cookies.txt</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-white/90 text-slate-900 text-[11px] font-bold shadow-sm">Preset</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3: WhatsApp & HLS -->
+        <div class="flex flex-col gap-1.5">
+          <div class="flex justify-end">
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/80 text-white backdrop-blur-sm">Live Stream</span>
+          </div>
+          <div class="preset-chip holo-card holo-stream p-4 h-[136px] flex flex-col justify-between cursor-pointer" data-sample="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-900 font-bold text-sm">WhatsApp &amp; HLS</span>
+              <span class="w-6 h-6 rounded-lg bg-white/85 text-slate-700 flex items-center justify-center text-xs shadow-sm">▶</span>
+            </div>
+            <div class="flex items-end justify-between">
+              <div class="text-slate-900/90">
+                <p class="text-xs font-bold">Status &amp; .m3u8 Mux</p>
+                <p class="text-[10px] text-slate-700">Buffer streaming</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-white/90 text-slate-900 text-[11px] font-bold shadow-sm">Test HLS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. MIDDLE SECTION: Media Preview (Left) + Download Actions (Right) -->
+      <div id="mediaStudioCard" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left: Media Preview Card -->
+        <div class="lg:col-span-7 glass-panel rounded-[24px] p-4 sm:p-5 flex flex-col justify-between gap-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">Media Preview</h2>
+              <span id="studioPlatformTag" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-semibold truncate">Ready</span>
+            </div>
+            <span id="badgeWatermark" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-semibold hidden sm:inline-flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+              No Watermark
+            </span>
+          </div>
+
+          <!-- Video / Thumbnail Preview Box -->
+          <div class="relative w-full aspect-video max-h-[260px] rounded-2xl overflow-hidden bg-slate-900 shadow-sm group flex items-center justify-center">
+            <video id="studioVideoPlayer" class="w-full h-full object-contain hidden" controls playsinline></video>
+            <img
+              id="studioThumbnailImg"
+              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              src=""
               alt="Media Preview"
               referrerpolicy="no-referrer"
             />
-
-            <!-- Top Badges Overlay -->
-            <div class="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between pointer-events-none">
-              <div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-inverse-surface/80 backdrop-blur-md text-inverse-on-surface text-[11px] font-mono">
-                <span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
-                <span id="badgeOrientation">9:16 VERTICAL</span>
-              </div>
-              <div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-fixed/90 text-on-secondary-fixed text-[11px] font-mono font-semibold" id="badgeWatermark">
-                <span class="material-symbols-outlined text-[13px]">verified</span>
-                <span>Watermark Stripped</span>
-              </div>
-            </div>
-
-            <!-- Play Overlay Button -->
-            <div id="studioPlayOverlay" class="absolute inset-0 flex items-center justify-center cursor-pointer bg-black/25 group-hover:bg-black/15 transition-colors">
-              <button type="button" class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white/95 backdrop-blur-xl text-primary flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition-transform" id="btnStudioPlay" title="Putar Pratinjau">
-                <span class="material-symbols-outlined text-[28px] sm:text-[32px] ml-1">play_arrow</span>
+            <div id="studioPlayOverlay" class="absolute inset-0 flex items-center justify-center cursor-pointer bg-black/20 group-hover:bg-black/10 transition">
+              <button type="button" id="btnStudioPlay" class="w-12 h-12 rounded-full bg-white/95 text-indigo-600 flex items-center justify-center shadow-lg hover:scale-110 active:scale-95 transition" title="Putar Pratinjau">
+                <span class="material-symbols-outlined text-[28px] ml-0.5">play_arrow</span>
               </button>
             </div>
-
-            <!-- Bottom Metric Overlay -->
-            <div class="absolute bottom-2.5 left-2.5 right-2.5 flex flex-col gap-1 pointer-events-none">
-              <div class="flex items-center justify-between text-white text-[11px] font-mono drop-shadow-md">
-                <span class="flex items-center gap-0.5" id="studioDuration"><span class="material-symbols-outlined text-[13px] text-primary-fixed-dim">schedule</span> 00:48</span>
-                <span class="flex items-center gap-0.5" id="studioBitrate"><span class="material-symbols-outlined text-[13px] text-primary-fixed-dim">speed</span> 6,400 kbps</span>
-                <span class="text-primary-fixed-dim font-bold" id="studioResolution">1080 × 1920</span>
-              </div>
-              <div class="w-full h-1 bg-white/30 rounded-full overflow-hidden">
-                <div class="w-full h-full bg-gradient-to-r from-primary-container to-secondary-container"></div>
-              </div>
+            <div class="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between text-[11px] font-mono text-white pointer-events-none">
+              <span id="studioDuration" class="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-sm">00:00</span>
+              <span id="studioResolution" class="px-2 py-0.5 rounded-full bg-black/60 backdrop-blur-sm">HD</span>
             </div>
           </div>
 
-          <!-- Audio Stream Chip -->
-          <div class="w-full p-2 rounded-xl bg-surface-container-low/70 flex items-center justify-between shadow-xs text-xs">
-            <div class="flex items-center gap-2 truncate">
-              <span class="material-symbols-outlined text-secondary text-[18px]">graphic_eq</span>
-              <div class="flex flex-col truncate">
-                <span class="text-xs font-semibold text-on-surface truncate" id="studioAudioTitle">Original Master Audio Track</span>
-                <span class="text-[10px] text-outline font-mono">48.0 kHz • AAC Stereo</span>
-              </div>
-            </div>
-            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-semibold">Parsed</span>
-          </div>
-        </div>
-
-        <!-- Right: Details, Format Switcher & Resolution Matrix -->
-        <div class="flex-1 flex flex-col justify-between gap-4">
-          <div class="flex flex-col gap-3.5">
-            
-            <!-- Title & Platform Header -->
-            <div class="flex flex-col gap-1">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[11px] font-mono font-bold text-primary uppercase tracking-wider" id="studioPlatformTag">TikTok Spatial Reel</span>
-                <span class="text-outline">•</span>
-                <span class="text-[11px] font-mono text-outline" id="studioMediaId">ID: omni_739182</span>
-              </div>
-              <h2 class="text-base sm:text-lg lg:text-xl font-bold text-on-surface tracking-tight leading-snug" id="studioTitle">
-                Future of Spatial UI & Liquid Glassmorphism Design Trends
-              </h2>
-              <div class="flex flex-wrap items-center gap-2.5 text-xs text-on-surface-variant mt-0.5">
-                <span class="flex items-center gap-1 font-semibold text-on-surface" id="studioAuthor">
-                  <span class="material-symbols-outlined text-[14px] text-primary">account_circle</span>
-                  <span>@creativesuite</span>
-                </span>
+          <!-- Title & Meta -->
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h3 id="studioTitle" class="text-sm font-bold text-slate-900 truncate">Tempel tautan video atau foto di atas untuk pratinjau</h3>
+              <p class="text-xs text-slate-500 mt-0.5 flex items-center gap-2">
+                <span id="studioAuthor">OmniFetch Engine</span>
                 <span>•</span>
-                <span class="text-secondary font-semibold flex items-center gap-1 text-[11px]">
-                  <span class="material-symbols-outlined text-[13px]">verified</span>
-                  <span>Clean Extracted</span>
+                <span id="studioSize" class="font-mono font-semibold text-indigo-700">-</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Simple Format Switcher Pills -->
+          <div class="flex flex-wrap items-center gap-1.5" id="formatPipelineTabs">
+            <button type="button" class="pipeline-tab active px-3 py-1.5 rounded-full bg-indigo-600 text-white text-xs font-semibold transition" data-mode="mp4">MP4 Video</button>
+            <button type="button" class="pipeline-tab px-3 py-1.5 rounded-full glass-pill text-slate-700 text-xs font-medium hover:bg-white transition" data-mode="audio-mp3">Audio MP3</button>
+            <button type="button" class="pipeline-tab px-3 py-1.5 rounded-full glass-pill text-slate-700 text-xs font-medium hover:bg-white transition" data-mode="hls-raw">HLS (.ts)</button>
+          </div>
+        </div>
+
+        <!-- Right: Quick Download Actions (mirrors Budget Controls card) -->
+        <div class="lg:col-span-5 glass-panel rounded-[24px] p-4 sm:p-5 flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Download</h2>
+            <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 cursor-pointer select-none">
+              <input type="checkbox" id="chkUseDohStudio" checked class="rounded text-indigo-600 focus:ring-0 cursor-pointer" />
+              <span>DoH Bypass</span>
+            </label>
+          </div>
+
+          <div class="flex flex-col gap-2.5">
+            <button type="button" id="btnFetchAndDownload" class="glass-pill w-full px-3.5 py-3 rounded-2xl flex items-center justify-between hover:bg-white/90 transition text-left">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-8 h-8 rounded-full bg-[#4f46e5] text-white flex items-center justify-center text-xs shadow-sm shrink-0">
+                  <span class="material-symbols-outlined text-[17px]">download</span>
                 </span>
-                <span>•</span>
-                <span class="font-mono text-primary font-bold text-xs" id="studioSize">42.6 MB</span>
-              </div>
-            </div>
-
-            <!-- Target Pipeline Mode Tabs (Grid 2x2 on Mobile) -->
-            <div class="flex flex-col gap-1.5">
-              <span class="text-[11px] font-semibold text-outline uppercase tracking-wider">Target Pipeline Mode</span>
-              <div class="p-1 rounded-2xl sm:rounded-full bg-surface-container-low grid grid-cols-2 sm:grid-cols-4 gap-1 shadow-inner" id="formatPipelineTabs">
-                <button type="button" class="pipeline-tab active py-1.5 px-2 rounded-xl sm:rounded-full bg-white text-primary shadow-xs text-xs font-semibold flex items-center justify-center gap-1 transition-all" data-mode="mp4">
-                  <span class="material-symbols-outlined text-[15px]">movie_filter</span>
-                  <span class="truncate">Video+Audio (MP4)</span>
-                </button>
-                <button type="button" class="pipeline-tab py-1.5 px-2 rounded-xl sm:rounded-full text-on-surface-variant hover:text-on-surface text-xs font-medium flex items-center justify-center gap-1 transition-all" data-mode="video-only">
-                  <span class="material-symbols-outlined text-[15px]">videocam</span>
-                  <span class="truncate">Video Only</span>
-                </button>
-                <button type="button" class="pipeline-tab py-1.5 px-2 rounded-xl sm:rounded-full text-on-surface-variant hover:text-on-surface text-xs font-medium flex items-center justify-center gap-1 transition-all" data-mode="audio-mp3">
-                  <span class="material-symbols-outlined text-[15px]">headphones</span>
-                  <span class="truncate">Audio MP3</span>
-                </button>
-                <button type="button" class="pipeline-tab py-1.5 px-2 rounded-xl sm:rounded-full text-on-surface-variant hover:text-on-surface text-xs font-medium flex items-center justify-center gap-1 transition-all" data-mode="hls-raw">
-                  <span class="material-symbols-outlined text-[15px]">grain</span>
-                  <span class="truncate">HLS Raw (.ts)</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Stream Rendition Matrix Cards -->
-            <div class="flex flex-col gap-1.5">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-semibold text-outline uppercase tracking-wider">Stream Rendition & Bitrate Matrix</span>
-                <span class="text-[11px] font-mono text-primary font-semibold flex items-center gap-1">
-                  <span class="material-symbols-outlined text-[13px]">tune</span> Hardware Acceleration Active
-                </span>
-              </div>
-              
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2" id="renditionMatrixGrid">
-                <!-- 1080p FHD (Selected) -->
-                <label class="cursor-pointer">
-                  <input type="radio" name="rendition" value="1080p" class="peer sr-only" checked/>
-                  <div class="p-2.5 sm:p-3 rounded-xl bg-surface-container-low peer-checked:bg-white peer-checked:shadow-sm peer-checked:border-primary-container border border-transparent transition-all flex items-center justify-between relative overflow-hidden">
-                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-primary-container"></div>
-                    <div class="flex items-center gap-2 pl-1 min-w-0">
-                      <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-primary-fixed flex items-center justify-center text-primary shrink-0">
-                        <span class="material-symbols-outlined text-[17px]">check_circle</span>
-                      </div>
-                      <div class="flex flex-col min-w-0">
-                        <div class="flex items-center gap-1">
-                          <span class="text-xs sm:text-sm font-bold text-on-surface truncate">1080p FHD</span>
-                          <span class="text-[9px] px-1 rounded bg-primary-fixed text-on-primary-fixed font-bold shrink-0">SOURCE</span>
-                        </div>
-                        <span class="text-[10px] sm:text-[11px] text-on-surface-variant font-mono truncate">H.264 • Original 60 FPS</span>
-                      </div>
-                    </div>
-                    <div class="flex flex-col items-end shrink-0 pl-2">
-                      <span class="text-xs sm:text-sm font-bold text-primary font-mono">42.6 MB</span>
-                      <span class="text-[9px] text-primary font-medium">Direct Stream</span>
-                    </div>
-                  </div>
-                </label>
-
-                <!-- 4K 2160p Upscale -->
-                <label class="cursor-pointer">
-                  <input type="radio" name="rendition" value="4k" class="peer sr-only"/>
-                  <div class="p-2.5 sm:p-3 rounded-xl bg-surface-container-low peer-checked:bg-white peer-checked:shadow-sm peer-checked:border-secondary border border-transparent transition-all flex items-center justify-between relative overflow-hidden">
-                    <div class="flex items-center gap-2 min-w-0">
-                      <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-secondary-fixed flex items-center justify-center text-secondary shrink-0">
-                        <span class="material-symbols-outlined text-[17px]">auto_awesome</span>
-                      </div>
-                      <div class="flex flex-col min-w-0">
-                        <div class="flex items-center gap-1">
-                          <span class="text-xs sm:text-sm font-bold text-on-surface truncate">4K 2160p</span>
-                          <span class="text-[9px] px-1 rounded bg-secondary-fixed text-on-secondary-fixed font-bold shrink-0">UPSCALE</span>
-                        </div>
-                        <span class="text-[10px] sm:text-[11px] text-on-surface-variant font-mono truncate">AV1 Codec • HDR10</span>
-                      </div>
-                    </div>
-                    <div class="flex flex-col items-end shrink-0 pl-2">
-                      <span class="text-xs sm:text-sm font-bold text-on-surface font-mono">148.4 MB</span>
-                      <span class="text-[9px] text-outline font-mono">~3.2s fetch</span>
-                    </div>
-                  </div>
-                </label>
-
-                <!-- 720p HD -->
-                <label class="cursor-pointer">
-                  <input type="radio" name="rendition" value="720p" class="peer sr-only"/>
-                  <div class="p-2.5 sm:p-3 rounded-xl bg-surface-container-low peer-checked:bg-white peer-checked:shadow-sm peer-checked:border-primary-container border border-transparent transition-all flex items-center justify-between">
-                    <div class="flex items-center gap-2 min-w-0">
-                      <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant shrink-0">
-                        <span class="material-symbols-outlined text-[17px]">smartphone</span>
-                      </div>
-                      <div class="flex flex-col min-w-0">
-                        <div class="flex items-center gap-1">
-                          <span class="text-xs sm:text-sm font-bold text-on-surface truncate">720p HD</span>
-                          <span class="text-[9px] px-1 rounded bg-surface-container-high text-on-surface-variant font-medium shrink-0">FAST</span>
-                        </div>
-                        <span class="text-[10px] sm:text-[11px] text-on-surface-variant font-mono truncate">H.264 • Low Data</span>
-                      </div>
-                    </div>
-                    <div class="flex flex-col items-end shrink-0 pl-2">
-                      <span class="text-xs sm:text-sm font-bold text-on-surface font-mono">18.2 MB</span>
-                      <span class="text-[9px] text-outline font-mono">Instant</span>
-                    </div>
-                  </div>
-                </label>
-
-                <!-- Audio MP3 -->
-                <label class="cursor-pointer">
-                  <input type="radio" name="rendition" value="audio" class="peer sr-only"/>
-                  <div class="p-2.5 sm:p-3 rounded-xl bg-surface-container-low peer-checked:bg-white peer-checked:shadow-sm peer-checked:border-tertiary-container border border-transparent transition-all flex items-center justify-between">
-                    <div class="flex items-center gap-2 min-w-0">
-                      <div class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-tertiary-fixed flex items-center justify-center text-tertiary shrink-0">
-                        <span class="material-symbols-outlined text-[17px]">music_note</span>
-                      </div>
-                      <div class="flex flex-col min-w-0">
-                        <div class="flex items-center gap-1">
-                          <span class="text-xs sm:text-sm font-bold text-on-surface truncate">Audio MP3</span>
-                          <span class="text-[9px] px-1 rounded bg-tertiary-fixed text-on-tertiary-fixed font-bold shrink-0">LOSSLESS</span>
-                        </div>
-                        <span class="text-[10px] sm:text-[11px] text-on-surface-variant font-mono truncate">CBR 320 kbps</span>
-                      </div>
-                    </div>
-                    <div class="flex flex-col items-end shrink-0 pl-2">
-                      <span class="text-xs sm:text-sm font-bold text-on-surface font-mono">2.8 MB</span>
-                      <span class="text-[9px] text-outline font-mono">Direct Rip</span>
-                    </div>
-                  </div>
-                </label>
-              </div>
-            </div>
-
-          </div>
-
-          <!-- Action Tray & CTAs (Mobile Responsive Layout) -->
-          <div class="flex flex-col gap-2.5 pt-1">
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-1.5 p-2 rounded-xl bg-surface-container-low/70 border border-outline-variant/20 text-xs">
-              <div class="flex items-center gap-1.5 truncate flex-1 min-w-0">
-                <span class="material-symbols-outlined text-outline text-[16px] shrink-0">folder_open</span>
-                <span class="font-mono text-outline text-[11px] select-all truncate" id="labelDownloadFolder">D:\Rizkia\Project Software\Video Downloader\Downloads</span>
-              </div>
-              <label class="flex items-center gap-1.5 cursor-pointer shrink-0 select-none text-[11px] sm:text-xs">
-                <span class="font-medium text-on-surface-variant flex items-center gap-1">
-                  <span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
-                  Google DoH
-                </span>
-                <input type="checkbox" id="chkUseDohStudio" checked class="rounded text-primary focus:ring-0 cursor-pointer"/>
-              </label>
-            </div>
-
-            <!-- Master Action Buttons -->
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-              <button 
-                type="button" 
-                id="btnFetchAndDownload"
-                class="w-full sm:flex-1 flex items-center justify-center gap-2 py-3 px-5 rounded-full bg-gradient-to-r from-primary-container via-primary to-secondary text-white font-semibold text-xs sm:text-sm shadow-[0_6px_20px_rgba(14,165,233,0.35)] hover:brightness-105 active:scale-[0.99] transition-all"
-              >
-                <span class="material-symbols-outlined text-[18px]">download</span>
-                <span>Simpan ke PC (Local Disk)</span>
-                <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-white/20 ml-1" id="btnDownloadSizeBadge">42.6 MB</span>
-              </button>
-
-              <div class="flex items-center gap-2 w-full sm:w-auto">
-                <button 
-                  type="button" 
-                  id="btnAddToQueueStudio"
-                  class="flex-1 sm:flex-initial px-4 py-2.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface font-semibold text-xs sm:text-sm shadow-xs transition-all flex items-center justify-center gap-1"
-                >
-                  <span class="material-symbols-outlined text-[16px] text-secondary">playlist_add</span>
-                  <span>Queue</span>
-                </button>
-
-                <button 
-                  type="button" 
-                  id="btnBrowserDownloadStudio"
-                  class="flex-1 sm:flex-initial px-4 py-2.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface-variant hover:text-on-surface font-medium text-xs sm:text-sm shadow-xs transition-all flex items-center justify-center gap-1"
-                  title="Unduh langsung via browser"
-                >
-                  <span class="material-symbols-outlined text-[16px]">cloud_download</span>
-                  <span>Browser</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      <!-- Dynamic Batch / Collection Grid -->
-      <section id="collectionSection" class="hidden flex-col gap-2.5">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="material-symbols-outlined text-secondary text-[18px]">grid_view</span>
-            <h3 class="text-sm sm:text-base font-bold text-on-surface" id="collectionTitle">Koleksi Media Terdeteksi</h3>
-          </div>
-          <button type="button" class="text-xs px-3 py-1.5 rounded-full bg-primary text-white font-semibold shadow-xs" id="btnDownloadAllCollection">
-            Unduh Semua Media
-          </button>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3" id="collectionGrid"></div>
-      </section>
-
-      <!-- SECTION 3: Recent Sniff Sessions & Cached Stems -->
-      <section class="flex flex-col gap-2.5">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="material-symbols-outlined text-outline text-[16px]">history</span>
-            <span class="text-[11px] sm:text-xs font-semibold text-outline uppercase tracking-wider">Recent Sniff Sessions</span>
-            <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant" id="historyCounterBadge">4 Sessions</span>
-          </div>
-          <button type="button" class="text-xs font-semibold text-primary hover:underline flex items-center gap-0.5" onclick="switchTab('queue-downloads')">
-            <span>View Full Queue</span>
-            <span class="material-symbols-outlined text-[13px]">arrow_forward</span>
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="recentCardsGrid">
-          <!-- Populated dynamically -->
-        </div>
-      </section>
-
-    </div>
-
-    <!-- ----------------------------------------------------------------- -->
-    <!-- VIEW 2: HLS STREAM MUXER                                          -->
-    <!-- ----------------------------------------------------------------- -->
-    <div id="view-hls-stream-muxer" class="view-container px-3 sm:px-6 lg:px-8 py-3 max-w-[1600px] mx-auto space-y-5">
-      
-      <!-- Live Muxer Banner -->
-      <section class="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 bg-surface-container-lowest/80 backdrop-blur-xl p-4 sm:p-6 rounded-2xl shadow-sm border border-white/60">
-        <div class="flex flex-col gap-1 max-w-2xl">
-          <div class="flex items-center gap-2">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed text-[11px] font-mono font-bold tracking-wider uppercase">
-              <span class="w-1.5 h-1.5 rounded-full bg-secondary animate-ping"></span>
-              LIVE MUXER V2.4
-            </span>
-            <span class="text-[11px] font-mono text-on-surface-variant font-medium">FFmpeg libavcodec</span>
-          </div>
-          <h1 class="text-xl sm:text-2xl font-bold text-on-surface tracking-tight mt-0.5">HLS Stream Capture & FFmpeg Muxer Lab</h1>
-          <p class="text-xs sm:text-sm text-on-surface-variant">Fragmented .m3u8, .mpd MPEG-DASH analyzer, live playlist decryptor, and multi-thread stream muxing.</p>
-        </div>
-        <div class="flex items-center gap-2 flex-wrap w-full md:w-auto">
-          <button type="button" class="flex-1 md:flex-initial flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-surface-container-high hover:bg-surface-container-highest text-on-surface text-xs font-semibold shadow-xs transition-all border border-white/50" onclick="loadSampleHls()">
-            <span class="material-symbols-outlined text-[16px] text-primary">play_circle</span>
-            <span>Demo Stream</span>
-          </button>
-          <button type="button" class="flex-1 md:flex-initial flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-primary-container to-primary text-white text-xs font-semibold shadow-md hover:brightness-105 active:scale-95 transition-all" onclick="document.getElementById('hlsUrlInput').focus()">
-            <span class="material-symbols-outlined text-[16px]">add_link</span>
-            <span>Import .m3u8</span>
-          </button>
-        </div>
-      </section>
-
-      <!-- HLS Input Bar -->
-      <div class="p-1.5 sm:p-2 rounded-2xl bg-surface-container-lowest/90 backdrop-blur-xl border border-white/70 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5">
-        <div class="flex items-center gap-2 px-2.5 py-1 flex-1 min-w-0">
-          <span class="material-symbols-outlined text-primary text-[18px] shrink-0">hub</span>
-          <input 
-            type="text" 
-            id="hlsUrlInput"
-            class="w-full bg-transparent text-xs sm:text-sm font-mono text-on-surface focus:outline-none placeholder:text-outline truncate"
-            placeholder="Paste .m3u8 or .mpd stream URL here..."
-            value="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
-          />
-        </div>
-        <button 
-          type="button" 
-          id="btnInspectHls"
-          class="px-5 py-2 rounded-full bg-primary text-white text-xs font-semibold shadow-xs hover:brightness-105 active:scale-95 transition-all shrink-0 flex items-center justify-center gap-1.5"
-        >
-          <span class="material-symbols-outlined text-[15px]">travel_explore</span>
-          <span id="btnInspectHlsText">Inspect Manifest</span>
-        </button>
-      </div>
-
-      <!-- HLS Workspace Columns -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        
-        <!-- Left: Manifest Explorer (7 Cols) -->
-        <section class="lg:col-span-7 flex flex-col gap-5">
-          
-          <!-- Master Playlist Manifest Card -->
-          <div class="bg-surface-container-lowest/85 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl shadow-sm border border-white/60 flex flex-col gap-3.5">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-primary text-[18px]">hub</span>
-                <span class="text-xs sm:text-sm font-bold text-on-surface">Master Playlist Manifest</span>
-              </div>
-              <span class="inline-flex items-center gap-1 text-[11px] font-mono text-primary font-bold px-2 py-0.5 rounded-full bg-primary-fixed" id="hlsStreamsCountBadge">
-                <span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
-                <span>PARSED 5 STREAMS</span>
-              </span>
-            </div>
-
-            <!-- Stream Variants List -->
-            <div class="flex flex-col gap-2" id="hlsStreamVariantsList">
-              <!-- Dynamically populated or default fallback -->
-            </div>
-          </div>
-
-          <!-- Segment Chunk Matrix -->
-          <div class="bg-surface-container-lowest/85 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl shadow-sm border border-white/60 flex flex-col gap-3">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-secondary-container text-[18px]">grid_view</span>
-                <span class="text-xs sm:text-sm font-bold text-on-surface">Live Segment Chunk Matrix</span>
-              </div>
-              <div class="flex items-center gap-2.5 text-[10px] sm:text-[11px] font-mono text-on-surface-variant">
-                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-xs bg-primary-container"></span> Cached</span>
-                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-xs bg-secondary animate-pulse"></span> Pulling</span>
-                <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-xs bg-surface-container-high"></span> Queued</span>
-              </div>
-            </div>
-
-            <div class="p-3 bg-surface-container-low/70 rounded-xl flex flex-col gap-2.5 border border-white/50">
-              <div class="grid grid-cols-10 sm:grid-cols-20 gap-1 w-full" id="segmentMatrixContainer">
-                <!-- 100 blocks -->
-              </div>
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between pt-1 text-[11px] font-mono text-on-surface-variant gap-1.5">
-                <span class="font-bold text-on-surface" id="segmentRatioText">Segments 348 / 412 (84.4%)</span>
-                <div class="flex items-center gap-2.5">
-                  <span>Cached: <b class="text-primary">384.6 MB</b></span>
-                  <span>Bitrate: <b class="text-on-surface">4.92 Mb/s</b></span>
+                <div class="min-w-0">
+                  <p class="text-xs sm:text-sm font-bold text-slate-900">Simpan ke PC</p>
+                  <p class="text-[10px] text-slate-500 truncate" id="labelDownloadFolder">Downloads Folder</p>
                 </div>
               </div>
-            </div>
-          </div>
+              <span id="btnDownloadSizeBadge" class="text-[11px] font-mono font-bold text-indigo-700 shrink-0 pl-2">Ready ›</span>
+            </button>
 
-          <!-- Telemetry Metrics Cards -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <div class="p-2.5 bg-surface-container-lowest/80 rounded-xl shadow-xs border border-white/60 flex flex-col">
-              <span class="text-[10px] text-on-surface-variant">Active Threads</span>
-              <span class="text-sm sm:text-base font-bold text-on-surface font-mono mt-0.5">16 Coroutines</span>
-            </div>
-            <div class="p-2.5 bg-surface-container-lowest/80 rounded-xl shadow-xs border border-white/60 flex flex-col">
-              <span class="text-[10px] text-on-surface-variant">Chunk Duration</span>
-              <span class="text-sm sm:text-base font-bold text-on-surface font-mono mt-0.5">2.000s</span>
-            </div>
-            <div class="p-2.5 bg-surface-container-lowest/80 rounded-xl shadow-xs border border-white/60 flex flex-col">
-              <span class="text-[10px] text-on-surface-variant">Decryption</span>
-              <span class="text-sm sm:text-base font-bold text-secondary font-mono mt-0.5">AES-128</span>
-            </div>
-            <div class="p-2.5 bg-surface-container-lowest/80 rounded-xl shadow-xs border border-white/60 flex flex-col">
-              <span class="text-[10px] text-on-surface-variant">Clock Sync</span>
-              <span class="text-sm sm:text-base font-bold text-primary font-mono mt-0.5">± 0.002 ms</span>
-            </div>
-          </div>
-
-        </section>
-
-        <!-- Right: A/V Waveform & Muxing Profile (5 Cols) -->
-        <section class="lg:col-span-5 flex flex-col gap-5">
-          
-          <!-- A/V Sync Waveform Monitor -->
-          <div class="bg-surface-container-lowest/85 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl shadow-sm border border-white/60 flex flex-col gap-2.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-on-surface flex items-center gap-1">
-                <span class="material-symbols-outlined text-[16px] text-primary">graphic_eq</span>
-                A/V Sync Waveform Monitor
-              </span>
-              <span class="text-[10px] font-mono text-primary font-bold bg-primary-fixed px-2 py-0.5 rounded-full">00:14:22 / 00:18:45</span>
-            </div>
-
-            <div class="relative w-full h-20 bg-surface-container-high rounded-xl overflow-hidden flex items-center px-2">
-              <div class="absolute inset-0 bg-gradient-to-r from-primary/10 via-secondary/15 to-transparent"></div>
-              <svg class="w-full h-14 text-primary" fill="none" preserveAspectRatio="none" viewBox="0 0 500 64">
-                <path d="M0,32 Q10,10 20,32 T40,32 T60,8 T80,50 T100,20 T120,44 T140,16 T160,48 T180,24 T200,40 T220,10 T240,54 T260,20 T280,48 T300,16 T320,44 T340,28 T360,38 T380,12 T400,52 T420,24 T440,40 T460,20 T480,42 T500,32" stroke="currentColor" stroke-linecap="round" stroke-width="2" vector-effect="non-scaling-stroke"></path>
-                <path d="M0,32 Q10,22 20,32 T40,32 T60,20 T80,40 T100,26 T120,36 T140,24 T160,38 T180,28 T200,34 T220,22 T240,42 T260,26 T280,38 T300,24 T320,36 T340,30 T360,34 T380,22 T400,40 T420,28 T440,34 T460,26 T480,36 T500,32" stroke="#8455ef" stroke-dasharray="3 3" stroke-width="1.5" vector-effect="non-scaling-stroke"></path>
-              </svg>
-              <div class="absolute top-0 bottom-0 left-[76%] w-0.5 bg-error shadow-[0_0_8px_rgba(186,26,26,0.8)] z-10 flex flex-col items-center">
-                <div class="w-2 h-2 bg-error rotate-45 -mt-1"></div>
+            <button type="button" id="btnBrowserDownloadStudio" class="glass-pill w-full px-3.5 py-3 rounded-2xl flex items-center justify-between hover:bg-white/90 transition text-left">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs shadow-sm shrink-0">
+                  <span class="material-symbols-outlined text-[17px]">cloud_download</span>
+                </span>
+                <div>
+                  <p class="text-xs sm:text-sm font-bold text-slate-900">Unduh via Browser</p>
+                  <p class="text-[10px] text-slate-500">Direct stream download</p>
+                </div>
               </div>
-            </div>
+              <span class="text-slate-400 text-lg">›</span>
+            </button>
 
-            <div class="flex items-center justify-between text-[10px] font-mono text-on-surface-variant">
-              <span>Video PTS Ref #348</span>
-              <span class="text-secondary font-semibold">Audio Delay: 0.00ms (Locked)</span>
-            </div>
-          </div>
-
-          <!-- FFmpeg Muxing Profile Form -->
-          <div class="bg-surface-container-lowest/85 backdrop-blur-2xl p-4 sm:p-5 rounded-2xl shadow-sm border border-white/60 flex flex-col gap-3.5">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-on-surface flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-[16px] text-secondary">tune</span>
-                FFmpeg Muxing Profile
-              </span>
-              <span class="text-[10px] text-outline font-mono">Libavformat</span>
-            </div>
-
-            <!-- Output Container -->
-            <div class="flex flex-col gap-1">
-              <label class="text-[10px] font-semibold text-on-surface-variant uppercase tracking-wider">Output Container</label>
-              <div class="grid grid-cols-3 gap-1.5" id="hlsContainerSelector">
-                <button type="button" class="container-choice active py-1.5 px-2 rounded-xl bg-primary text-white text-xs font-bold shadow-xs transition-all text-center" data-val="mp4">
-                  MP4
-                </button>
-                <button type="button" class="container-choice py-1.5 px-2 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface text-xs font-medium transition-all text-center" data-val="mkv">
-                  MKV
-                </button>
-                <button type="button" class="container-choice py-1.5 px-2 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface text-xs font-medium transition-all text-center" data-val="ts">
-                  TS
-                </button>
+            <button type="button" id="btnAddToQueueStudio" class="glass-pill w-full px-3.5 py-3 rounded-2xl flex items-center justify-between hover:bg-white/90 transition text-left">
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-full bg-slate-500 text-white flex items-center justify-center text-xs shadow-sm shrink-0">
+                  <span class="material-symbols-outlined text-[17px]">playlist_add</span>
+                </span>
+                <div>
+                  <p class="text-xs sm:text-sm font-bold text-slate-900">Tambah ke Queue</p>
+                  <p class="text-[10px] text-slate-500">Antrekan unduhan</p>
+                </div>
               </div>
-            </div>
-
-            <!-- Video Stream Handling -->
-            <div class="flex flex-col gap-1">
-              <label class="text-[10px] font-semibold text-on-surface-variant uppercase tracking-wider">Video Handling</label>
-              <div class="grid grid-cols-2 gap-1.5" id="hlsCodecSelector">
-                <button type="button" class="codec-choice active py-1.5 px-2 rounded-xl bg-primary-fixed text-on-primary-fixed text-xs font-bold shadow-xs text-center flex flex-col items-center" data-val="copy">
-                  <span>Copy Stream</span>
-                  <span class="text-[9px] text-on-primary-fixed-variant">Lossless · 0% CPU</span>
-                </button>
-                <button type="button" class="codec-choice py-1.5 px-2 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-on-surface text-xs font-medium text-center flex flex-col items-center" data-val="hevc_nvenc">
-                  <span>Re-encode HEVC</span>
-                  <span class="text-[9px] text-on-surface-variant">NVENC Hardware</span>
-                </button>
-              </div>
-            </div>
-
-            <!-- Subtitles preservation -->
-            <div class="flex items-center justify-between p-2 bg-surface-container-low rounded-xl border border-white/50 text-xs">
-              <div class="flex items-center gap-1.5">
-                <span class="material-symbols-outlined text-[16px] text-secondary">subtitles</span>
-                <span class="text-[11px] font-semibold text-on-surface">Preserve Soft Subtitles</span>
-              </div>
-              <input type="checkbox" checked class="w-4 h-4 rounded text-secondary focus:ring-0 cursor-pointer"/>
-            </div>
-
-            <!-- DRM / Encryption Status -->
-            <div class="flex items-center gap-1.5 p-2 rounded-xl bg-surface-container-high text-on-surface text-xs border border-white/40">
-              <span class="material-symbols-outlined text-[15px] text-secondary">enhanced_encryption</span>
-              <span class="text-on-surface-variant text-[11px]">Key:</span>
-              <span class="font-bold text-on-surface text-[11px] truncate">AES-128 Resolved via DoH</span>
-            </div>
-
-            <!-- Mux Execute CTA -->
-            <button 
-              type="button" 
-              id="btnRunHlsMux"
-              class="w-full py-2.5 sm:py-3 rounded-full bg-gradient-to-r from-secondary-container via-secondary to-primary text-white font-bold text-xs sm:text-sm shadow-md hover:brightness-105 active:scale-[0.99] transition-all flex items-center justify-center gap-2"
-            >
-              <span class="material-symbols-outlined text-[18px]">play_circle</span>
-              <span id="btnRunHlsMuxText">Start FFmpeg Stream Muxing</span>
+              <span class="text-slate-400 text-lg">›</span>
             </button>
           </div>
 
-        </section>
-
+          <div class="text-[11px] text-slate-500 flex items-center justify-between pt-1">
+            <span>Klik tombol play pada video untuk preview langsung.</span>
+          </div>
+        </div>
       </div>
 
-    </div>
-
-    <!-- ----------------------------------------------------------------- -->
-    <!-- VIEW 3: QUEUE & DOWNLOADS                                         -->
-    <!-- ----------------------------------------------------------------- -->
-    <div id="view-queue-downloads" class="view-container px-3 sm:px-6 lg:px-8 py-3 max-w-[1720px] mx-auto space-y-5">
-      
-      <!-- Section 1: Overview Metric Bar (2x2 on Mobile, 4x1 on XL) -->
-      <section class="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-4 gap-2.5 sm:gap-4">
-        <!-- Card 1 -->
-        <div class="rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl p-3 sm:p-4 shadow-xs border border-surface-container-highest/40 flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Active Pipeline</span>
-            <span class="relative flex h-2 w-2">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-container opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-2 w-2 bg-primary-container"></span>
-            </span>
-          </div>
-          <div class="mt-1.5 flex items-baseline gap-1">
-            <span class="text-xl sm:text-2xl font-bold text-on-surface font-mono" id="metricActiveTasks">2</span>
-            <span class="text-[11px] text-primary font-semibold">Running</span>
-            <span class="text-outline text-[10px] mx-0.5">/</span>
-            <span class="text-[11px] text-on-surface-variant" id="metricQueuedTasks">1 Queued</span>
-          </div>
-          <div class="mt-1 flex items-center gap-1 text-[10px] text-outline font-mono truncate">
-            <span class="material-symbols-outlined text-[13px] text-primary">sync</span>
-            <span>Parallel Muxing</span>
-          </div>
+      <!-- Dynamic Batch / Collection Grid (Visible only when multiple items detected) -->
+      <div id="collectionSection" class="hidden flex-col gap-3">
+        <div class="flex items-center justify-between px-1">
+          <h3 id="collectionTitle" class="text-sm sm:text-base font-bold text-slate-900">Koleksi Media</h3>
+          <button type="button" id="btnDownloadAllCollection" class="nav-pill-active px-3.5 py-1.5 rounded-full text-xs font-semibold">
+            Unduh Semua
+          </button>
         </div>
+        <div id="collectionGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
 
-        <!-- Card 2 -->
-        <div class="rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl p-3 sm:p-4 shadow-xs border border-surface-container-highest/40 flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Throughput</span>
-            <span class="material-symbols-outlined text-[16px] text-primary">speed</span>
-          </div>
-          <div class="mt-1.5 flex items-baseline justify-between">
-            <div class="flex items-baseline gap-0.5">
-              <span class="text-xl sm:text-2xl font-bold text-on-surface font-mono" id="metricAggregateSpeed">42.8</span>
-              <span class="text-[10px] text-primary font-semibold">MB/s</span>
+      <!-- 4. BOTTOM SECTION: Recent Activity Table (Left) + Glowing Cookie Card (Right) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <!-- Recent Activity Table -->
+        <div class="lg:col-span-8 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between px-1">
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Recent Sniff Activity</h2>
+            <div class="flex items-center gap-2">
+              <span id="historyCounterBadge" class="px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-700 text-[11px] font-semibold">0 Items</span>
+              <button type="button" onclick="switchTab('queue-downloads')" class="px-2.5 py-1 rounded-full bg-white/70 text-slate-600 hover:text-slate-900 text-[11px] font-medium transition">View queue</button>
             </div>
-            <svg class="w-14 sm:w-16 h-6 overflow-visible" fill="none" viewBox="0 0 80 28">
-              <path class="text-primary-container" d="M0 24 Q 10 20, 20 18 T 40 10 T 60 14 T 80 4" stroke="currentColor" stroke-linecap="round" stroke-width="2.5"></path>
-              <path class="text-primary-fixed/40" d="M0 24 Q 10 20, 20 18 T 40 10 T 60 14 T 80 4 L 80 28 L 0 28 Z" fill="currentColor"></path>
-            </svg>
           </div>
-          <div class="mt-1 flex items-center justify-between text-[10px] text-outline font-mono">
-            <span>Peak: 58.4 MB/s</span>
+
+          <div class="glass-panel rounded-[22px] p-4 overflow-x-auto">
+            <table class="w-full text-left border-collapse min-w-[420px]">
+              <thead>
+                <tr class="text-[11px] font-semibold text-slate-500 border-b border-slate-200/60">
+                  <th class="pb-2.5">Media</th>
+                  <th class="pb-2.5">Platform</th>
+                  <th class="pb-2.5">Size</th>
+                  <th class="pb-2.5 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="recentTableBody" class="text-xs sm:text-sm divide-y divide-slate-200/40">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
           </div>
         </div>
 
-        <!-- Card 3 -->
-        <div class="rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl p-3 sm:p-4 shadow-xs border border-surface-container-highest/40 flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Completed (24h)</span>
-            <span class="material-symbols-outlined text-[16px] text-secondary">task_alt</span>
-          </div>
-          <div class="mt-1.5 flex items-baseline gap-1">
-            <span class="text-xl sm:text-2xl font-bold text-on-surface font-mono" id="metricCompletedCount">24</span>
-            <span class="text-[11px] text-on-surface-variant font-medium">Items</span>
-            <span class="ml-1 px-1.5 py-0.2 rounded-full bg-secondary-fixed text-on-secondary-fixed font-mono text-[10px] font-bold">18.4 GB</span>
-          </div>
-          <div class="mt-1 flex items-center gap-1 text-[10px] text-outline font-mono truncate">
-            <span class="material-symbols-outlined text-[13px] text-secondary">check_circle</span>
-            <span>0 Checksum Errors</span>
-          </div>
-        </div>
-
-        <!-- Card 4 -->
-        <div class="rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl p-3 sm:p-4 shadow-xs border border-surface-container-highest/40 flex flex-col justify-between">
-          <div class="flex items-center justify-between">
-            <span class="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-on-surface-variant">Engine Load</span>
-            <span class="text-[9px] font-mono px-1 py-0.5 rounded bg-surface-container-high text-on-surface-variant">uvicorn</span>
-          </div>
-          <div class="mt-1.5 flex items-baseline justify-between">
-            <div class="flex items-baseline gap-1">
-              <span class="text-xl sm:text-2xl font-bold text-on-surface font-mono">8/16</span>
-              <span class="text-[10px] text-on-surface-variant">Threads</span>
+        <!-- Glowing Dark Metal Card: Private IG & FB Cookie Session -->
+        <div class="lg:col-span-4 flex flex-col justify-end">
+          <div onclick="switchTab('network-doh-settings')" class="metal-promo-wrap cursor-pointer hover:scale-[1.01] transition">
+            <div class="metal-promo-inner p-5 h-full min-h-[168px] flex flex-col justify-between text-white">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-lg font-bold leading-snug">Private IG &amp; FB<br />Story Access.</h3>
+                  <p id="metalCookieSubtitle" class="text-[11px] text-indigo-200/90 mt-1">Bypass login-wall 403 via cookies.txt</p>
+                </div>
+                <span class="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center text-xs font-bold shrink-0">🍪</span>
+              </div>
+              <div class="flex items-center justify-between pt-4">
+                <span id="metalCookieCta" class="px-4 py-1.5 rounded-full bg-white text-slate-900 text-xs font-bold shadow-sm">Import Cookie</span>
+                <span id="metalCookieStateBadge" class="px-3 py-1 rounded-full bg-white/15 text-[11px] font-semibold">Public Mode</span>
+              </div>
             </div>
-            <span class="text-[11px] font-mono text-secondary font-semibold">38% CPU</span>
-          </div>
-          <div class="mt-1 w-full bg-surface-container-high h-1.5 rounded-full overflow-hidden">
-            <div class="h-full bg-gradient-to-r from-primary-container to-secondary-container w-[38%] rounded-full"></div>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- Section 2: Search & Filter Toolbar -->
-      <section class="flex flex-col gap-2.5 rounded-2xl bg-surface-container-low/70 backdrop-blur-xl p-3 sm:p-4 shadow-xs border border-surface-container-highest/50">
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-          <div class="relative flex-1 min-w-0">
-            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[16px] text-outline">search</span>
-            <input 
-              type="text" 
-              id="queueSearchInput"
-              class="w-full pl-8 pr-3 py-1.5 rounded-full bg-white text-on-surface placeholder:text-outline text-xs focus:outline-none focus:ring-1 focus:ring-primary-container border border-surface-container-highest/40"
-              placeholder="Filter queue by title..."
+    <!-- ========================================================= -->
+    <!-- VIEW 2: HLS STREAM MUXER                                  -->
+    <!-- ========================================================= -->
+    <section id="view-hls-stream-muxer" class="view-container">
+      <!-- Top HLS Input Banner -->
+      <div class="glass-panel rounded-[24px] p-4 sm:p-5 flex flex-col gap-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">HLS Stream Capture &amp; FFmpeg Muxer</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Inspeksi playlist <code class="font-mono">.m3u8</code> dan gabungkan menjadi MP4 / MKV / TS</p>
+          </div>
+          <button type="button" onclick="loadSampleHls()" class="glass-pill px-3.5 py-1.5 rounded-full text-xs font-semibold text-indigo-700 hover:bg-white transition">
+            Load Demo .m3u8
+          </button>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+          <div class="glass-pill flex items-center gap-2 px-3.5 py-2.5 rounded-2xl sm:rounded-full flex-1 min-w-0">
+            <span class="material-symbols-outlined text-indigo-600 text-[18px] shrink-0">hub</span>
+            <input
+              type="text"
+              id="hlsUrlInput"
+              class="bg-transparent text-xs sm:text-sm font-mono text-slate-900 outline-none w-full min-w-0"
+              placeholder="Paste URL stream .m3u8 di sini..."
+              value="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8"
             />
           </div>
+          <button type="button" id="btnInspectHls" class="nav-pill-active px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold shrink-0 flex items-center justify-center gap-1.5">
+            <span id="btnInspectHlsText">Inspect Stream</span>
+          </button>
+        </div>
+      </div>
 
-          <div class="flex items-center gap-1.5 shrink-0 justify-end">
-            <button type="button" class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-white hover:bg-surface-container text-on-surface text-[11px] font-medium shadow-xs transition-all border border-surface-container-highest/40" id="btnPauseAllQueue">
-              <span class="material-symbols-outlined text-[14px] text-tertiary-container">pause</span>
-              <span>Pause</span>
-            </button>
-            <button type="button" class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-white hover:bg-surface-container text-on-surface text-[11px] font-medium shadow-xs transition-all border border-surface-container-highest/40" id="btnResumeAllQueue">
-              <span class="material-symbols-outlined text-[14px] text-primary">play_arrow</span>
-              <span>Resume</span>
-            </button>
-            <button type="button" class="flex items-center gap-1 px-3 py-1.5 rounded-full bg-white hover:bg-surface-container text-on-surface text-[11px] font-medium shadow-xs transition-all border border-surface-container-highest/40" id="btnClearCompletedQueue">
-              <span class="material-symbols-outlined text-[14px] text-outline">clear_all</span>
-              <span>Clear Done</span>
-            </button>
+      <!-- 2-Column Workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Stream Variants -->
+        <div class="lg:col-span-7 glass-panel rounded-[24px] p-4 sm:p-5 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm sm:text-base font-bold text-slate-900">Master Playlist Variants</h3>
+            <span id="hlsStreamsCountBadge" class="px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-700 text-[11px] font-semibold">3 Streams</span>
+          </div>
+          <div id="hlsStreamVariantsList" class="flex flex-col gap-2">
+            <!-- Populated dynamically -->
           </div>
         </div>
 
-        <!-- Filter Chips (Scrollable) -->
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar" id="queueFilterChips">
-          <button class="queue-chip active px-2.5 py-1 rounded-full text-[11px] font-semibold bg-primary text-white shadow-xs shrink-0" data-filter="all">All</button>
-          <button class="queue-chip px-2.5 py-1 rounded-full text-[11px] font-medium bg-white text-on-surface-variant hover:bg-surface-container-high shrink-0" data-filter="tiktok">TikTok</button>
-          <button class="queue-chip px-2.5 py-1 rounded-full text-[11px] font-medium bg-white text-on-surface-variant hover:bg-surface-container-high shrink-0" data-filter="instagram">Instagram</button>
-          <button class="queue-chip px-2.5 py-1 rounded-full text-[11px] font-medium bg-white text-on-surface-variant hover:bg-surface-container-high shrink-0" data-filter="facebook">Facebook</button>
-          <button class="queue-chip px-2.5 py-1 rounded-full text-[11px] font-medium bg-white text-on-surface-variant hover:bg-surface-container-high shrink-0" data-filter="whatsapp">WhatsApp</button>
-          <button class="queue-chip px-2.5 py-1 rounded-full text-[11px] font-medium bg-white text-on-surface-variant hover:bg-surface-container-high shrink-0" data-filter="hls">HLS Live</button>
+        <!-- FFmpeg Muxing Profile -->
+        <div class="lg:col-span-5 glass-panel rounded-[24px] p-4 sm:p-5 flex flex-col gap-4">
+          <h3 class="text-sm sm:text-base font-bold text-slate-900">FFmpeg Output Profile</h3>
+
+          <div class="flex flex-col gap-1.5">
+            <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Container Format</span>
+            <div class="grid grid-cols-3 gap-2" id="hlsContainerSelector">
+              <button type="button" class="container-choice active nav-pill-active py-2 rounded-xl text-xs font-bold" data-val="mp4">MP4</button>
+              <button type="button" class="container-choice glass-pill py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-white" data-val="mkv">MKV</button>
+              <button type="button" class="container-choice glass-pill py-2 rounded-xl text-xs font-semibold text-slate-700 hover:bg-white" data-val="ts">TS</button>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Video Encoding</span>
+            <div class="grid grid-cols-2 gap-2" id="hlsCodecSelector">
+              <button type="button" class="codec-choice active px-3 py-2.5 rounded-xl bg-indigo-50 border border-indigo-300 text-indigo-900 text-xs font-bold text-center" data-val="copy">
+                Copy Stream<br /><span class="text-[10px] font-normal text-indigo-600">Lossless · Cepat</span>
+              </button>
+              <button type="button" class="codec-choice px-3 py-2.5 rounded-xl glass-pill text-slate-700 text-xs font-semibold text-center hover:bg-white" data-val="hevc_nvenc">
+                Re-encode HEVC<br /><span class="text-[10px] font-normal text-slate-500">GPU NVENC</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" id="btnRunHlsMux" class="nav-pill-active w-full py-3 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-2 hover:opacity-95 active:scale-[0.99] transition">
+            <span class="material-symbols-outlined text-[18px]">play_circle</span>
+            <span id="btnRunHlsMuxText">Start FFmpeg Muxing</span>
+          </button>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <!-- Section 3: Active Task Cards Matrix -->
-      <section class="space-y-2.5" id="queueCardsContainer">
-        <!-- Populated dynamically -->
-      </section>
-
-    </div>
-
-    <!-- ----------------------------------------------------------------- -->
-    <!-- VIEW 4: NETWORK & DOH SETTINGS                                    -->
-    <!-- ----------------------------------------------------------------- -->
-    <div id="view-network-doh-settings" class="view-container px-3 sm:px-6 lg:px-8 py-3 max-w-[1600px] mx-auto space-y-5">
-      
-      <!-- Top Overview Header -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-surface-container-lowest/80 backdrop-blur-xl p-4 sm:p-5 rounded-2xl shadow-sm border border-white/60">
+    <!-- ========================================================= -->
+    <!-- VIEW 3: QUEUE & DOWNLOADS                                 -->
+    <!-- ========================================================= -->
+    <section id="view-queue-downloads" class="view-container">
+      <!-- Summary Bar -->
+      <div class="glass-panel rounded-[24px] p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
         <div>
-          <h1 class="text-xl sm:text-2xl font-bold text-on-surface tracking-tight">Network Architecture & DoH Engine Lab</h1>
-          <p class="text-xs text-on-surface-variant mt-0.5">DNS-over-HTTPS bypass ISP blocks, Meta login-wall cookie importer, parallel concurrency, and anti-bot evasion.</p>
+          <p class="text-xs font-medium text-slate-500">Active Tasks</p>
+          <p class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5" id="metricActiveTasks">0</p>
+          <p class="text-[11px] text-slate-400">Running in queue</p>
         </div>
-        <span class="self-start sm:self-auto px-3 py-1 rounded-full bg-primary-fixed text-primary font-mono text-[11px] font-bold shadow-xs">Bypass Engine: ON</span>
+        <div>
+          <p class="text-xs font-medium text-slate-500">Completed</p>
+          <p class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5" id="metricCompletedCount">0</p>
+          <p class="text-[11px] text-emerald-600 font-semibold">Saved locally</p>
+        </div>
+        <div class="flex flex-wrap items-center sm:justify-end gap-2">
+          <button type="button" id="btnPauseAllQueue" class="glass-pill px-3 py-1.5 rounded-full text-xs font-semibold text-slate-700 hover:bg-white transition">Pause</button>
+          <button type="button" id="btnResumeAllQueue" class="glass-pill px-3 py-1.5 rounded-full text-xs font-semibold text-slate-700 hover:bg-white transition">Resume</button>
+          <button type="button" id="btnClearCompletedQueue" class="glass-pill px-3 py-1.5 rounded-full text-xs font-semibold text-rose-600 hover:bg-white transition">Clear Done</button>
+        </div>
       </div>
 
+      <!-- Filter Bar -->
+      <div class="glass-panel rounded-[22px] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="queueFilterChips">
+          <button type="button" class="queue-chip active nav-pill-active px-3 py-1.5 rounded-full text-xs font-semibold shrink-0" data-filter="all">All</button>
+          <button type="button" class="queue-chip glass-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-700 shrink-0" data-filter="tiktok">TikTok</button>
+          <button type="button" class="queue-chip glass-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-700 shrink-0" data-filter="instagram">Instagram</button>
+          <button type="button" class="queue-chip glass-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-700 shrink-0" data-filter="facebook">Facebook</button>
+          <button type="button" class="queue-chip glass-pill px-3 py-1.5 rounded-full text-xs font-medium text-slate-700 shrink-0" data-filter="hls">HLS</button>
+        </div>
+        <input
+          type="text"
+          id="queueSearchInput"
+          class="glass-pill px-3.5 py-1.5 rounded-full text-xs text-slate-800 placeholder-slate-400 outline-none w-full sm:w-56"
+          placeholder="Filter judul..."
+        />
+      </div>
+
+      <!-- Queue Cards List -->
+      <div id="queueCardsContainer" class="flex flex-col gap-3">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- VIEW 4: NETWORK & COOKIES                                 -->
+    <!-- ========================================================= -->
+    <section id="view-network-doh-settings" class="view-container">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        
-        <!-- Left: DNS-over-HTTPS & Engine (7 Cols) -->
+
+        <!-- Left Column: DoH + Storage Settings -->
         <div class="lg:col-span-7 flex flex-col gap-5">
-          
-          <!-- CARD 1: DNS-over-HTTPS Resolver -->
-          <section class="rounded-2xl bg-surface-container-lowest/90 backdrop-blur-2xl p-4 sm:p-5 shadow-sm flex flex-col gap-3.5 border border-surface-container-high/50">
+          <!-- DoH Resolver Card -->
+          <div class="glass-panel rounded-[24px] p-4 sm:p-5 flex flex-col gap-3.5">
             <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <div class="w-7 h-7 rounded-xl bg-primary-fixed flex items-center justify-center text-primary shadow-xs">
-                  <span class="material-symbols-outlined text-[17px]">vpn_lock</span>
-                </div>
-                <div>
-                  <h2 class="text-sm sm:text-base font-bold text-on-surface">DNS-over-HTTPS (DoH) Pipeline</h2>
-                  <p class="text-[11px] text-on-surface-variant">Bypass ISP TrustPositif / DNS Poisoning without third-party VPN latency</p>
-                </div>
+              <div>
+                <h2 class="text-sm sm:text-base font-bold text-slate-900">DNS-over-HTTPS (DoH) Bypass</h2>
+                <p class="text-xs text-slate-500">Melewati blokir ISP tanpa perlu VPN tambahan</p>
               </div>
-              <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface font-semibold" id="dohLatencyLabel">
-                Ping: ~14ms
-              </span>
+              <span id="dohLatencyLabel" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-mono font-semibold">Ready</span>
             </div>
 
-            <!-- Provider Options Grid -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="dohProviderGrid">
-              <!-- Google DoH -->
-              <button type="button" class="doh-choice active p-3 rounded-xl bg-primary-fixed/40 border border-primary-fixed text-left shadow-xs transition-all flex flex-col justify-between" data-provider="google">
-                <div class="flex items-center justify-between w-full mb-1">
-                  <span class="text-xs font-bold text-on-surface flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-primary"></span>
-                    Google DNS (Recommended)
-                  </span>
-                  <span class="material-symbols-outlined text-[16px] text-primary">check_circle</span>
+              <button type="button" class="doh-choice active p-3 rounded-2xl bg-indigo-50 border border-indigo-300 text-left transition" data-provider="google">
+                <div class="flex items-center justify-between mb-0.5">
+                  <span class="text-xs font-bold text-slate-900">Google DNS</span>
+                  <span class="material-symbols-outlined text-[16px] text-indigo-600">check_circle</span>
                 </div>
-                <span class="text-[11px] font-mono text-on-surface-variant">dns.google (8.8.8.8)</span>
-                <div class="mt-1.5 flex items-center gap-2 text-[10px]">
-                  <span class="px-1.5 py-0.2 rounded bg-surface-container-high text-on-surface-variant font-mono">14ms latency</span>
-                  <span class="text-outline">Zero ISP Sniffing</span>
-                </div>
+                <span class="text-[11px] font-mono text-slate-500">dns.google (8.8.8.8)</span>
               </button>
 
-              <!-- Cloudflare DoH -->
-              <button type="button" class="doh-choice p-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-left transition-all border border-transparent flex flex-col justify-between" data-provider="cloudflare">
-                <div class="flex items-center justify-between w-full mb-1">
-                  <span class="text-xs font-semibold text-on-surface flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-outline-variant"></span>
-                    Cloudflare 1.1.1.1
-                  </span>
-                  <span class="material-symbols-outlined text-[16px] text-outline">radio_button_unchecked</span>
+              <button type="button" class="doh-choice p-3 rounded-2xl glass-pill text-left hover:bg-white transition" data-provider="cloudflare">
+                <div class="flex items-center justify-between mb-0.5">
+                  <span class="text-xs font-semibold text-slate-900">Cloudflare</span>
+                  <span class="material-symbols-outlined text-[16px] text-slate-400">radio_button_unchecked</span>
                 </div>
-                <span class="text-[11px] font-mono text-on-surface-variant">cloudflare-dns.com (1.1.1.1)</span>
-                <div class="mt-1.5 flex items-center gap-2 text-[10px]">
-                  <span class="px-1.5 py-0.2 rounded bg-surface-container-high text-on-surface-variant font-mono">18ms latency</span>
-                  <span class="text-outline">No-Log DNS</span>
-                </div>
+                <span class="text-[11px] font-mono text-slate-500">1.1.1.1</span>
               </button>
 
-              <!-- Quad9 Secure -->
-              <button type="button" class="doh-choice p-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-left transition-all border border-transparent flex flex-col justify-between" data-provider="quad9">
-                <div class="flex items-center justify-between w-full mb-1">
-                  <span class="text-xs font-semibold text-on-surface flex items-center gap-1.5">
-                    <span class="w-2 h-2 rounded-full bg-outline-variant"></span>
-                    Quad9 Secure
-                  </span>
-                  <span class="material-symbols-outlined text-[16px] text-outline">radio_button_unchecked</span>
+              <button type="button" class="doh-choice p-3 rounded-2xl glass-pill text-left hover:bg-white transition" data-provider="quad9">
+                <div class="flex items-center justify-between mb-0.5">
+                  <span class="text-xs font-semibold text-slate-900">Quad9 Secure</span>
+                  <span class="material-symbols-outlined text-[16px] text-slate-400">radio_button_unchecked</span>
                 </div>
-                <span class="text-[11px] font-mono text-on-surface-variant">dns.quad9.net (9.9.9.9)</span>
-                <div class="mt-1.5 flex items-center gap-2 text-[10px]">
-                  <span class="px-1.5 py-0.2 rounded bg-surface-container-high text-on-surface-variant font-mono">24ms latency</span>
-                  <span class="text-outline">Threat Filter</span>
-                </div>
+                <span class="text-[11px] font-mono text-slate-500">9.9.9.9</span>
               </button>
 
-              <!-- Custom DoH Input -->
-              <div class="p-3 rounded-xl bg-surface-container-low flex flex-col justify-between border border-surface-container-high/40">
-                <span class="text-xs font-semibold text-on-surface flex items-center gap-1 mb-1">
-                  <span class="material-symbols-outlined text-[14px]">link</span>
-                  Custom DoH Endpoint
-                </span>
-                <input 
-                  type="text" 
-                  id="customDohInput"
-                  class="w-full bg-white px-2.5 py-1.5 rounded-lg text-xs font-mono text-on-surface focus:outline-none placeholder:text-outline"
-                  placeholder="https://doh.example.com/dns-query"
-                />
+              <div class="p-3 rounded-2xl glass-pill flex flex-col justify-center">
+                <span class="text-[11px] font-semibold text-slate-700 mb-1">Custom DoH URL</span>
+                <input type="text" id="customDohInput" class="bg-white/80 px-2.5 py-1 rounded-lg text-xs font-mono text-slate-800 outline-none" placeholder="https://..." />
               </div>
             </div>
 
-            <!-- Test Benchmark Button -->
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 pt-1">
-              <span class="text-xs text-on-surface-variant truncate" id="dohBenchmarkResult">Ready to test DoH resolution bypass</span>
-              <button 
-                type="button" 
-                id="btnTestDoh"
-                class="px-4 py-1.5 rounded-full bg-primary-container text-white text-xs font-semibold shadow-xs hover:brightness-105 active:scale-95 transition-all flex items-center justify-center gap-1"
-              >
-                <span class="material-symbols-outlined text-[15px]">network_ping</span>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+              <span id="dohBenchmarkResult" class="text-xs text-slate-600 truncate">Siap menguji latensi DoH</span>
+              <button type="button" id="btnTestDoh" class="nav-pill-active px-4 py-2 rounded-full text-xs font-semibold shrink-0 flex items-center justify-center gap-1.5">
                 <span id="btnTestDohText">Test DNS Bypass</span>
               </button>
             </div>
-          </section>
+          </div>
 
-          <!-- CARD 2: FastAPI Engine & Concurrency Threads -->
-          <section class="rounded-2xl bg-surface-container-lowest/90 backdrop-blur-2xl p-4 sm:p-5 shadow-sm flex flex-col gap-3.5 border border-surface-container-high/50">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <div class="w-7 h-7 rounded-xl bg-secondary-fixed flex items-center justify-center text-secondary shadow-xs">
-                  <span class="material-symbols-outlined text-[17px]">terminal</span>
-                </div>
-                <div>
-                  <h2 class="text-sm sm:text-base font-bold text-on-surface">FastAPI Engine & Concurrency</h2>
-                  <p class="text-[11px] text-on-surface-variant">Daemon microservice orchestrating yt-dlp, FFmpeg, and async workers</p>
-                </div>
-              </div>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface font-semibold">PID 19284</span>
+          <!-- Storage & Concurrency Card -->
+          <div class="glass-panel rounded-[24px] p-4 sm:p-5 flex flex-col gap-3.5">
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">Storage &amp; Download Settings</h2>
+
+            <div class="flex flex-col gap-1">
+              <label class="text-xs font-semibold text-slate-700">Folder Penyimpanan Lokal</label>
+              <input type="text" id="inputDownloadFolder" class="glass-pill px-3.5 py-2 rounded-xl text-xs font-mono text-slate-800 outline-none" value="D:\Rizkia\Project Software\Video Downloader\Downloads" />
             </div>
 
-            <div class="p-3 sm:p-4 rounded-xl bg-surface-container-low/70 flex flex-col gap-1.5 border border-surface-container-high/40">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-on-surface">Max Concurrent yt-dlp Download Threads</span>
-                <span class="px-2 py-0.5 rounded-full bg-primary-container text-white font-mono text-[11px] font-bold" id="threadValueBadge">8 Threads</span>
-              </div>
-              <input type="range" id="threadSlider" min="1" max="32" value="8" class="w-full accent-primary-container h-1.5 bg-surface-container-highest rounded-lg cursor-pointer"/>
-              <div class="flex items-center justify-between text-[10px] text-outline">
-                <span>1 Thread (Low CPU)</span>
-                <span>32 Threads (Bulk Ingest)</span>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between p-2.5 rounded-xl bg-surface-container-low text-xs">
-              <div class="flex items-center gap-2 truncate">
-                <span class="material-symbols-outlined text-[16px] text-primary shrink-0">folder_open</span>
-                <div class="flex flex-col truncate">
-                  <span class="text-[9px] text-outline font-semibold uppercase">FFMPEG BINARY LOCATOR</span>
-                  <span class="font-mono text-on-surface text-[11px] truncate">ffmpeg.exe (System PATH / Gyandev Build)</span>
-                </div>
-              </div>
-              <span class="text-[9px] px-2 py-0.5 rounded-full bg-primary-fixed text-primary font-bold shrink-0">DETECTED</span>
-            </div>
-          </section>
-
-        </div>
-
-        <!-- Right: Cookies Importer (Meta Login-Wall) & Storage (5 Cols) -->
-        <div class="lg:col-span-5 flex flex-col gap-5">
-          
-          <!-- CARD 3: Session & Cookie Importer -->
-          <section class="rounded-2xl bg-surface-container-lowest/90 backdrop-blur-2xl p-4 sm:p-5 shadow-sm flex flex-col gap-3.5 border border-secondary-fixed/50 relative overflow-hidden">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <div class="w-7 h-7 rounded-xl bg-secondary-fixed flex items-center justify-center text-secondary shadow-xs">
-                  <span class="material-symbols-outlined text-[17px]">cookie</span>
-                </div>
-                <div>
-                  <h2 class="text-sm sm:text-base font-bold text-on-surface">Session / Cookie Importer</h2>
-                  <p class="text-[11px] text-on-surface-variant">Bypass Instagram, Facebook login-wall & 403 Forbidden</p>
-                </div>
-              </div>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-secondary text-white font-bold" id="cookieStatusBadge">Checking...</span>
-            </div>
-
-            <!-- Cookie Status Card -->
-            <div class="p-3 rounded-xl bg-surface-container-low flex flex-col gap-1.5 border border-surface-container-high/40">
+            <div class="flex flex-col gap-1.5">
               <div class="flex items-center justify-between text-xs">
-                <span class="font-semibold text-on-surface flex items-center gap-1.5 text-[11px]">
-                  <span class="w-2 h-2 rounded-full" id="cookieStatusDot"></span>
-                  <span id="cookieDetailsTitle">Status File: cookies.txt</span>
-                </span>
-                <span class="font-mono text-outline text-[10px]" id="cookieSizeText">0 Bytes</span>
+                <span class="font-semibold text-slate-700">Concurrent Threads</span>
+                <span id="threadValueBadge" class="font-mono font-bold text-indigo-700">8 Threads</span>
               </div>
-              
-              <div class="flex flex-wrap gap-1 text-[10px] font-mono" id="cookieDomainsStrip">
-                <span class="px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant">.instagram.com</span>
-                <span class="px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant">.facebook.com</span>
-              </div>
+              <input type="range" id="threadSlider" min="1" max="32" value="8" class="w-full accent-indigo-600 cursor-pointer" />
             </div>
 
-            <!-- File Upload & Text Paste -->
-            <div class="flex flex-col gap-2">
-              <span class="text-xs font-semibold text-on-surface">Unggah File Cookie Netscape (.txt)</span>
-              
-              <div class="flex items-center gap-2">
-                <input type="file" id="cookieFileInput" accept=".txt" class="hidden"/>
-                <button 
-                  type="button" 
-                  id="btnBrowseCookieFile"
-                  class="flex-1 py-2 px-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-semibold shadow-xs transition-colors flex items-center justify-center gap-1.5 border border-surface-container-high"
-                >
-                  <span class="material-symbols-outlined text-[15px]">upload_file</span>
-                  <span>Pilih cookies.txt</span>
-                </button>
-                <button 
-                  type="button" 
-                  id="btnToggleCookiePaste"
-                  class="py-2 px-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-semibold shadow-xs transition-colors"
-                >
-                  Tempel Teks
-                </button>
-              </div>
-
-              <!-- Paste Container -->
-              <div id="cookiePasteContainer" class="hidden flex-col gap-2 mt-1">
-                <textarea 
-                  id="cookieTextInput" 
-                  rows="4" 
-                  class="w-full p-2 rounded-xl bg-surface-container-low text-[10px] font-mono text-on-surface focus:outline-none focus:bg-white placeholder:text-outline border border-surface-container-high"
-                  placeholder="# Netscape HTTP Cookie File&#10;.instagram.com&#9;TRUE&#9;/&#9;TRUE&#9;1789012345&#9;sessionid&#9;..."
-                ></textarea>
-                <button 
-                  type="button" 
-                  id="btnSaveCookieText"
-                  class="py-1.5 rounded-full bg-secondary text-white text-xs font-semibold shadow-xs hover:brightness-105 active:scale-95 transition-all flex items-center justify-center gap-1"
-                >
-                  <span class="material-symbols-outlined text-[15px]">save</span>
-                  <span>Simpan ke cookies.txt</span>
-                </button>
-              </div>
-
-              <!-- Delete Cookies Button -->
-              <button 
-                type="button" 
-                id="btnDeleteCookies"
-                class="self-start text-[11px] text-error hover:underline flex items-center gap-1 pt-0.5"
-              >
-                <span class="material-symbols-outlined text-[13px]">delete</span>
-                <span>Hapus Session Cookies</span>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-200/50 gap-2">
+              <button type="button" id="btnPurgeCache" class="glass-pill px-3.5 py-2 rounded-full text-xs font-semibold text-rose-600 hover:bg-white transition">
+                Purge Cache
+              </button>
+              <button type="button" id="btnSaveAllSettings" class="nav-pill-active px-5 py-2 rounded-full text-xs font-semibold">
+                Simpan Pengaturan
               </button>
             </div>
-          </section>
-
-          <!-- CARD 4: Storage & Directory Config -->
-          <section class="rounded-2xl bg-surface-container-lowest/90 backdrop-blur-2xl p-4 sm:p-5 shadow-sm flex flex-col gap-3 border border-surface-container-high/50">
-            <div class="flex items-center gap-2">
-              <div class="w-7 h-7 rounded-xl bg-tertiary-fixed flex items-center justify-center text-tertiary shadow-xs">
-                <span class="material-symbols-outlined text-[17px]">folder_special</span>
-              </div>
-              <div>
-                <h2 class="text-sm sm:text-base font-bold text-on-surface">Storage & Directory</h2>
-                <p class="text-[11px] text-on-surface-variant">Default location for downloaded MP4/MKV assets</p>
-              </div>
-            </div>
-
-            <div class="flex flex-col gap-1">
-              <span class="text-xs font-semibold text-on-surface">Download Directory</span>
-              <div class="flex items-center gap-1 p-1 rounded-xl bg-surface-container-low">
-                <input 
-                  type="text" 
-                  id="inputDownloadFolder"
-                  class="w-full bg-transparent px-2 text-xs font-mono text-on-surface truncate focus:outline-none"
-                  value="D:\Rizkia\Project Software\Video Downloader\Downloads"
-                />
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between p-2.5 rounded-xl bg-surface-container-low text-xs">
-              <div class="flex flex-col">
-                <span class="font-semibold text-on-surface text-[11px]">Temporary Segment Cache</span>
-                <span class="text-[10px] text-outline">Clear HLS temp cache</span>
-              </div>
-              <button 
-                type="button" 
-                id="btnPurgeCache"
-                class="px-3 py-1 rounded-lg bg-error-container text-on-error-container hover:brightness-95 font-semibold text-[11px] transition-all flex items-center gap-1 shadow-xs"
-              >
-                <span class="material-symbols-outlined text-[13px]">delete_sweep</span>
-                <span>Purge</span>
-              </button>
-            </div>
-
-            <div class="flex flex-col gap-1">
-              <span class="text-xs font-semibold text-on-surface">User-Agent Profile</span>
-              <select id="selectUserAgent" class="w-full bg-surface-container-low px-2.5 py-1.5 rounded-xl text-xs text-on-surface focus:outline-none border-0 shadow-xs cursor-pointer">
-                <option selected>macOS Safari 18.0 (Optimal for Apple CDN)</option>
-                <option>Windows 11 Chrome 132 (Optimal for YouTube AV1)</option>
-                <option>Android TV / Exoplayer 2.18 (Bypasses TikTok botwall)</option>
-              </select>
-            </div>
-          </section>
-
+          </div>
         </div>
 
-      </div>
+        <!-- Right Column: Netscape Cookie Importer -->
+        <div class="lg:col-span-5 glass-panel rounded-[24px] p-4 sm:p-5 flex flex-col gap-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">Session / Cookie Importer</h2>
+              <p class="text-xs text-slate-500">Untuk Story &amp; Feed Instagram / Facebook privat</p>
+            </div>
+            <span id="cookieStatusBadge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold shrink-0">Checking...</span>
+          </div>
 
-      <!-- Bottom Sticky Action Dock -->
-      <div class="sticky bottom-3 z-30 w-full p-2.5 sm:p-3 rounded-2xl bg-surface-container-lowest/90 backdrop-blur-2xl shadow-xl flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 border border-surface-container-high/60">
-        <button type="button" class="px-3 py-1.5 rounded-xl text-on-surface-variant hover:text-error hover:bg-error-container/30 transition-all text-xs font-medium flex items-center justify-center gap-1" onclick="resetSettingsDefaults()">
-          <span class="material-symbols-outlined text-[14px]">restart_alt</span>
-          <span>Reset Defaults</span>
-        </button>
-        <div class="flex items-center justify-between sm:justify-end gap-2.5">
-          <span class="text-[11px] text-outline hidden sm:inline" id="settingsSaveStatus">Changes staged</span>
-          <button 
-            type="button" 
-            id="btnSaveAllSettings"
-            class="w-full sm:w-auto px-5 py-2 rounded-full bg-gradient-to-r from-primary-container to-primary text-white text-xs sm:text-sm font-semibold shadow-md hover:shadow-lg active:scale-95 transition-all flex items-center justify-center gap-1.5"
-          >
-            <span class="material-symbols-outlined text-[16px]">check_circle</span>
-            <span>Apply Configurations</span>
+          <div class="p-3.5 rounded-2xl bg-white/60 border border-white flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-slate-800 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-slate-400" id="cookieStatusDot"></span>
+                <span id="cookieDetailsTitle">Status: cookies.txt</span>
+              </span>
+              <span id="cookieSizeText" class="font-mono text-slate-500 text-[11px]">0 Bytes</span>
+            </div>
+            <div id="cookieDomainsStrip" class="flex flex-wrap gap-1 text-[10px] font-mono text-slate-600">
+              <span class="px-2 py-0.5 rounded-full bg-slate-100">.instagram.com</span>
+              <span class="px-2 py-0.5 rounded-full bg-slate-100">.facebook.com</span>
+            </div>
+          </div>
+
+          <input type="file" id="cookieFileInput" accept=".txt" class="hidden" />
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btnBrowseCookieFile" class="nav-pill-active py-2.5 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5">
+              <span class="material-symbols-outlined text-[15px]">upload_file</span>
+              <span>Upload .txt</span>
+            </button>
+            <button type="button" id="btnToggleCookiePaste" class="glass-pill py-2.5 px-3 rounded-xl text-xs font-semibold text-slate-700 hover:bg-white transition">
+              Tempel Teks
+            </button>
+          </div>
+
+          <div id="cookiePasteContainer" class="hidden flex-col gap-2">
+            <textarea
+              id="cookieTextInput"
+              rows="4"
+              class="w-full p-2.5 rounded-xl bg-white/80 border border-slate-200 text-[10px] font-mono text-slate-800 outline-none"
+              placeholder="# Netscape HTTP Cookie File&#10;.instagram.com&#9;TRUE&#9;/&#9;TRUE&#9;1799999999&#9;sessionid&#9;..."
+            ></textarea>
+            <button type="button" id="btnSaveCookieText" class="nav-pill-active py-2 rounded-full text-xs font-semibold">
+              Simpan ke cookies.txt
+            </button>
+          </div>
+
+          <button type="button" id="btnDeleteCookies" class="self-start text-xs text-rose-600 hover:underline font-medium pt-1">
+            Hapus Session Cookies
           </button>
         </div>
+
       </div>
+    </section>
 
-    </div>
+  </div>
 
-  </main>
+  <!-- Interactive Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white text-xs sm:text-sm font-medium px-5 py-3 rounded-full shadow-xl backdrop-blur-md opacity-0 translate-y-2 pointer-events-none transition-all duration-300 z-50">
+    Ready
+  </div>
 
-  <!-- ================= FLOATING TOAST CONTAINER ================= -->
-  <div id="toastContainer" class="fixed top-20 right-3 sm:right-6 z-50 flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm w-full"></div>
-
-  <!-- ================= PREVIEW MODAL ================= -->
-  <div id="previewModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-md hidden items-center justify-center p-3 sm:p-6">
-    <div class="relative w-full max-w-3xl rounded-2xl bg-white shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
-      <div class="flex items-center justify-between px-4 py-3 border-b border-surface-container-high">
-        <div class="flex flex-col truncate pr-2">
-          <h3 class="text-xs sm:text-sm font-bold text-on-surface truncate" id="previewModalTitle">Media Preview</h3>
-          <span class="text-[10px] sm:text-[11px] text-outline font-mono truncate" id="previewModalSubtitle">Stream Preview</span>
+  <!-- Preview Modal -->
+  <div id="previewModal" class="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-md hidden items-center justify-center p-3 sm:p-6">
+    <div class="glass-shell w-full max-w-2xl bg-white/95 overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-200/70">
+        <div class="min-w-0 pr-3">
+          <h3 id="previewModalTitle" class="text-sm font-bold text-slate-900 truncate">Media Preview</h3>
+          <p id="previewModalSubtitle" class="text-[11px] text-slate-500 font-mono truncate">Stream Preview</p>
         </div>
-        <button type="button" class="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface-variant transition-colors shrink-0" id="btnClosePreviewModal">
-          <span class="material-symbols-outlined text-[16px] sm:text-[18px]">close</span>
-        </button>
+        <button type="button" id="btnClosePreviewModal" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition">✕</button>
       </div>
-
-      <div class="p-2 sm:p-4 flex-1 overflow-auto flex items-center justify-center bg-black/5 min-h-[260px]">
-        <video id="modalVideoPlayer" class="max-w-full max-h-[58vh] rounded-xl shadow-md hidden" controls autoplay playsinline></video>
-        <img id="modalImagePlayer" class="max-w-full max-h-[58vh] object-contain rounded-xl shadow-md hidden" src="" alt="Full Preview" referrerpolicy="no-referrer"/>
+      <div class="p-4 flex-1 overflow-auto flex items-center justify-center bg-slate-950/5 min-h-[240px]">
+        <video id="modalVideoPlayer" class="max-w-full max-h-[55vh] rounded-2xl shadow-md hidden" controls autoplay playsinline></video>
+        <img id="modalImagePlayer" class="max-w-full max-h-[55vh] object-contain rounded-2xl shadow-md hidden" src="" alt="Full Preview" referrerpolicy="no-referrer" />
       </div>
-
-      <div class="flex items-center justify-between px-4 py-2.5 border-t border-surface-container-high bg-surface-container-lowest text-xs">
-        <span class="text-on-surface-variant font-mono text-[11px] truncate" id="previewModalDetails">Direct Ingestion Stream</span>
-        <button type="button" class="px-4 py-1.5 rounded-full bg-primary text-white text-xs font-semibold shadow-xs shrink-0" id="btnModalSaveLocal">
-          Simpan ke PC
-        </button>
+      <div class="flex items-center justify-between px-5 py-3 border-t border-slate-200/70 text-xs">
+        <span id="previewModalDetails" class="text-slate-600 font-mono truncate">Direct Stream</span>
+        <button type="button" id="btnModalSaveLocal" class="nav-pill-active px-4 py-1.5 rounded-full text-xs font-semibold shrink-0">Simpan ke PC</button>
       </div>
     </div>
   </div>

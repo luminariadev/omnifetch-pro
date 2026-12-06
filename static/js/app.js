@@ -1,9 +1,8 @@
 /**
  * OmniFetch PRO — Universal Video Downloader & HLS Muxer
- * Frontend Application Engine (Liquid Crystal Pro Design)
+ * Frontend Application Engine (Liquid Glass Edition)
  */
 
-// Global Application State
 const state = {
   currentTab: 'universal-downloader',
   activeItem: null,
@@ -15,21 +14,20 @@ const state = {
     customDoh: localStorage.getItem('omnifetch_custom_doh') || '',
     downloadFolder: localStorage.getItem('omnifetch_folder') || 'D:\\Rizkia\\Project Software\\Video Downloader\\Downloads',
     threads: parseInt(localStorage.getItem('omnifetch_threads') || '8', 10),
-    userAgent: localStorage.getItem('omnifetch_ua') || 'safari',
     useDoh: localStorage.getItem('omnifetch_doh_active') !== 'false'
   },
   cookies: {
     active: false,
-    total: 0,
+    total_cookies: 0,
     domains: []
   }
 };
 
-// DOM References
 const dom = {
   navTabs: document.querySelectorAll('.nav-tab'),
   viewContainers: document.querySelectorAll('.view-container'),
-  
+  globalSearch: document.getElementById('globalSearch'),
+
   // Universal Downloader
   formSingleAnalyze: document.getElementById('formSingleAnalyze'),
   urlInput: document.getElementById('urlInput'),
@@ -42,25 +40,18 @@ const dom = {
   batchUrlsInput: document.getElementById('batchUrlsInput'),
   btnStartBatchAnalyze: document.getElementById('btnStartBatchAnalyze'),
   chkBatchIncludeImages: document.getElementById('chkBatchIncludeImages'),
-  
-  // Media Studio Card
-  mediaStudioCard: document.getElementById('mediaStudioCard'),
+
+  // Studio Preview & Actions
   studioVideoPlayer: document.getElementById('studioVideoPlayer'),
   studioThumbnailImg: document.getElementById('studioThumbnailImg'),
   studioPlayOverlay: document.getElementById('studioPlayOverlay'),
-  badgeOrientation: document.getElementById('badgeOrientation'),
   badgeWatermark: document.getElementById('badgeWatermark'),
   studioDuration: document.getElementById('studioDuration'),
-  studioBitrate: document.getElementById('studioBitrate'),
   studioResolution: document.getElementById('studioResolution'),
-  studioAudioTitle: document.getElementById('studioAudioTitle'),
   studioPlatformTag: document.getElementById('studioPlatformTag'),
-  studioMediaId: document.getElementById('studioMediaId'),
   studioTitle: document.getElementById('studioTitle'),
   studioAuthor: document.getElementById('studioAuthor'),
   studioSize: document.getElementById('studioSize'),
-  formatPipelineTabs: document.getElementById('formatPipelineTabs'),
-  renditionMatrixGrid: document.getElementById('renditionMatrixGrid'),
   labelDownloadFolder: document.getElementById('labelDownloadFolder'),
   chkUseDohStudio: document.getElementById('chkUseDohStudio'),
   btnFetchAndDownload: document.getElementById('btnFetchAndDownload'),
@@ -68,15 +59,20 @@ const dom = {
   btnAddToQueueStudio: document.getElementById('btnAddToQueueStudio'),
   btnBrowserDownloadStudio: document.getElementById('btnBrowserDownloadStudio'),
 
-  // Collection
+  // Collection & Recent Table
   collectionSection: document.getElementById('collectionSection'),
   collectionTitle: document.getElementById('collectionTitle'),
   collectionGrid: document.getElementById('collectionGrid'),
   btnDownloadAllCollection: document.getElementById('btnDownloadAllCollection'),
-
-  // Recent History
-  recentCardsGrid: document.getElementById('recentCardsGrid'),
+  recentTableBody: document.getElementById('recentTableBody'),
   historyCounterBadge: document.getElementById('historyCounterBadge'),
+
+  // Metal Cookie Card & Overview
+  overviewDohText: document.getElementById('overviewDohText'),
+  overviewCookieText: document.getElementById('overviewCookieText'),
+  metalCookieSubtitle: document.getElementById('metalCookieSubtitle'),
+  metalCookieCta: document.getElementById('metalCookieCta'),
+  metalCookieStateBadge: document.getElementById('metalCookieStateBadge'),
 
   // HLS Stream Muxer
   hlsUrlInput: document.getElementById('hlsUrlInput'),
@@ -84,10 +80,6 @@ const dom = {
   btnInspectHlsText: document.getElementById('btnInspectHlsText'),
   hlsStreamsCountBadge: document.getElementById('hlsStreamsCountBadge'),
   hlsStreamVariantsList: document.getElementById('hlsStreamVariantsList'),
-  segmentMatrixContainer: document.getElementById('segmentMatrixContainer'),
-  segmentRatioText: document.getElementById('segmentRatioText'),
-  hlsContainerSelector: document.getElementById('hlsContainerSelector'),
-  hlsCodecSelector: document.getElementById('hlsCodecSelector'),
   btnRunHlsMux: document.getElementById('btnRunHlsMux'),
   btnRunHlsMuxText: document.getElementById('btnRunHlsMuxText'),
 
@@ -99,13 +91,10 @@ const dom = {
   btnResumeAllQueue: document.getElementById('btnResumeAllQueue'),
   btnClearCompletedQueue: document.getElementById('btnClearCompletedQueue'),
   badgeQueueCount: document.getElementById('badgeQueueCount'),
-  badgeQueueCountMobile: document.getElementById('badgeQueueCountMobile'),
   metricActiveTasks: document.getElementById('metricActiveTasks'),
-  metricQueuedTasks: document.getElementById('metricQueuedTasks'),
   metricCompletedCount: document.getElementById('metricCompletedCount'),
 
   // Network & DoH Settings
-  dohProviderGrid: document.getElementById('dohProviderGrid'),
   customDohInput: document.getElementById('customDohInput'),
   dohLatencyLabel: document.getElementById('dohLatencyLabel'),
   dohBenchmarkResult: document.getElementById('dohBenchmarkResult'),
@@ -115,7 +104,6 @@ const dom = {
   threadValueBadge: document.getElementById('threadValueBadge'),
   inputDownloadFolder: document.getElementById('inputDownloadFolder'),
   btnPurgeCache: document.getElementById('btnPurgeCache'),
-  selectUserAgent: document.getElementById('selectUserAgent'),
   btnSaveAllSettings: document.getElementById('btnSaveAllSettings'),
 
   // Cookies
@@ -132,6 +120,7 @@ const dom = {
   btnSaveCookieText: document.getElementById('btnSaveCookieText'),
   btnDeleteCookies: document.getElementById('btnDeleteCookies'),
   topCookiePill: document.getElementById('topCookiePill'),
+  topCookieDot: document.getElementById('topCookieDot'),
   topCookieText: document.getElementById('topCookieText'),
   topDohBadge: document.getElementById('topDohBadge'),
 
@@ -145,79 +134,58 @@ const dom = {
   btnClosePreviewModal: document.getElementById('btnClosePreviewModal'),
   btnModalSaveLocal: document.getElementById('btnModalSaveLocal'),
 
-  // Toast Container
-  toastContainer: document.getElementById('toastContainer')
+  // Toast
+  toast: document.getElementById('toast')
 };
 
 // ===================================================================
-// DYNAMIC SVG POSTER GENERATOR (100% Guaranteed Visuals)
+// DYNAMIC SVG POSTER FALLBACK (100% Guaranteed Thumbnail Visuals)
 // ===================================================================
 function getPlatformFallbackPoster(platform = 'OmniFetch', title = 'High-Definition Media Stream') {
   const p = (platform || '').toLowerCase();
-  let grad1 = '#0ea5e9';
-  let grad2 = '#6b38d4';
+  let grad1 = '#635bff';
+  let grad2 = '#4f46e5';
   let iconText = '🎬';
 
   if (p.includes('tiktok')) {
-    grad1 = '#00f2fe';
-    grad2 = '#fe0979';
+    grad1 = '#06b6d4';
+    grad2 = '#ec4899';
     iconText = '🎵';
   } else if (p.includes('instagram')) {
-    grad1 = '#f58529';
-    grad2 = '#dd2a7b';
+    grad1 = '#f59e0b';
+    grad2 = '#db2777';
     iconText = '📸';
   } else if (p.includes('facebook')) {
-    grad1 = '#1877f2';
-    grad2 = '#0044bb';
-    iconText = '▶️';
+    grad1 = '#3b82f6';
+    grad2 = '#1d4ed8';
+    iconText = '▶';
   } else if (p.includes('whatsapp')) {
-    grad1 = '#25d366';
-    grad2 = '#128c7e';
+    grad1 = '#10b981';
+    grad2 = '#047857';
     iconText = '💬';
   } else if (p.includes('hls') || p.includes('stream')) {
     grad1 = '#8b5cf6';
     grad2 = '#0ea5e9';
     iconText = '📡';
-  } else if (p.includes('youtube')) {
-    grad1 = '#ff0000';
-    grad2 = '#990000';
-    iconText = '📺';
   }
 
-  const cleanTitle = escapeXml((title || 'OmniFetch Ingestion Stream').slice(0, 32));
-
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="100%" height="100%">
-    <defs>
-      <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="${grad1}"/>
-        <stop offset="100%" stop-color="${grad2}"/>
-      </linearGradient>
-      <filter id="b" x="-20%" y="-20%" width="140%" height="140%">
-        <feGaussianBlur stdDeviation="20"/>
-      </filter>
-    </defs>
-    <rect width="600" height="400" fill="#0f172a"/>
-    <circle cx="200" cy="150" r="160" fill="${grad1}" opacity="0.4" filter="url(#b)"/>
-    <circle cx="450" cy="250" r="140" fill="${grad2}" opacity="0.4" filter="url(#b)"/>
-    <rect x="30" y="30" width="540" height="340" rx="24" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.2)" stroke-width="1.5"/>
-    <circle cx="300" cy="180" r="46" fill="rgba(255,255,255,0.9)" filter="drop-shadow(0 8px 16px rgba(0,0,0,0.3))"/>
-    <polygon points="292,164 316,180 292,196" fill="${grad2}"/>
-    <text x="300" y="270" font-family="Inter, sans-serif" font-size="20" font-weight="700" fill="#ffffff" text-anchor="middle">${cleanTitle}</text>
-    <rect x="230" y="295" width="140" height="26" rx="13" fill="rgba(0,0,0,0.4)"/>
-    <text x="300" y="313" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#89ceff" text-anchor="middle">${escapeXml(platform.toUpperCase())} ${iconText}</text>
+  const cleanTitle = escapeXml((title || 'OmniFetch Media Preview').slice(0, 34));
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="100%" height="100%">
+    <rect width="640" height="360" fill="#1e1b38"/>
+    <circle cx="180" cy="120" r="150" fill="${grad1}" opacity="0.38"/>
+    <circle cx="480" cy="240" r="140" fill="${grad2}" opacity="0.38"/>
+    <circle cx="320" cy="155" r="38" fill="rgba(255,255,255,0.92)"/>
+    <polygon points="313,141 335,155 313,169" fill="${grad2}"/>
+    <text x="320" y="232" font-family="Plus Jakarta Sans, sans-serif" font-size="18" font-weight="700" fill="#ffffff" text-anchor="middle">${cleanTitle}</text>
+    <text x="320" y="262" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="600" fill="#c7d2fe" text-anchor="middle">${escapeXml(platform.toUpperCase())} ${iconText}</text>
   </svg>`;
 
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
 function resolveThumbnailUrl(thumbUrl, platform, title) {
-  if (!thumbUrl) {
-    return getPlatformFallbackPoster(platform, title);
-  }
-  if (thumbUrl.startsWith('data:image/')) {
-    return thumbUrl;
-  }
-  // Route through proxy to bypass ISP blocking & anti-hotlinking
+  if (!thumbUrl) return getPlatformFallbackPoster(platform, title);
+  if (thumbUrl.startsWith('data:image/')) return thumbUrl;
   if (thumbUrl.startsWith('http://') || thumbUrl.startsWith('https://')) {
     return `/api/proxy-thumbnail?url=${encodeURIComponent(thumbUrl)}`;
   }
@@ -225,15 +193,24 @@ function resolveThumbnailUrl(thumbUrl, platform, title) {
 }
 
 function escapeXml(unsafe) {
-  return String(unsafe).replace(/[<>&'"]/g, c => {
-    switch (c) {
-      case '<': return '&lt;';
-      case '>': return '&gt;';
-      case '&': return '&amp;';
-      case '\'': return '&apos;';
-      case '"': return '&quot;';
-    }
-  });
+  return String(unsafe || '').replace(/[<>&'"]/g, c => ({
+    '<': '&lt;',
+    '>': '&gt;',
+    '&': '&amp;',
+    "'": '&apos;',
+    '"': '&quot;'
+  }[c] || c));
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/[&<>'"]/g, tag => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    "'": '&#39;',
+    '"': '&quot;'
+  }[tag] || tag));
 }
 
 // ===================================================================
@@ -246,38 +223,47 @@ document.addEventListener('DOMContentLoaded', () => {
   initQueueManager();
   initSettingsAndCookies();
   initPreviewModal();
-  renderSegmentMatrix(84);
-  renderRecentCards();
+  initGlobalSearch();
+  renderRecentTable();
   checkCookieStatus();
   updateQueueBadges();
 
-  // Set initial default preview poster
+  if (dom.labelDownloadFolder) {
+    dom.labelDownloadFolder.textContent = state.settings.downloadFolder;
+  }
+  if (dom.inputDownloadFolder) {
+    dom.inputDownloadFolder.value = state.settings.downloadFolder;
+  }
+  if (dom.chkUseDohStudio) {
+    dom.chkUseDohStudio.checked = state.settings.useDoh;
+  }
   if (dom.studioThumbnailImg) {
-    dom.studioThumbnailImg.src = getPlatformFallbackPoster('TikTok Spatial Reel', 'Liquid Crystal Pro UI Stream');
+    dom.studioThumbnailImg.src = getPlatformFallbackPoster('OmniFetch PRO', 'Siap Mengunduh Media HD');
   }
 });
 
 // ===================================================================
-// NAVIGATION & TABS
+// NAVIGATION & DRAWER
 // ===================================================================
 function initNavigation() {
   dom.navTabs.forEach(tab => {
     tab.addEventListener('click', (e) => {
       e.preventDefault();
-      const target = tab.dataset.target;
-      switchTab(target);
+      switchTab(tab.dataset.target);
     });
   });
 }
 
 function switchTab(tabId) {
   state.currentTab = tabId;
-  
+
   dom.navTabs.forEach(tab => {
     if (tab.dataset.target === tabId) {
-      tab.classList.add('active');
+      tab.classList.add('nav-pill-active', 'font-semibold');
+      tab.classList.remove('glass-pill', 'text-slate-700', 'font-medium');
     } else {
-      tab.classList.remove('active');
+      tab.classList.remove('nav-pill-active', 'font-semibold');
+      tab.classList.add('glass-pill', 'text-slate-700', 'font-medium');
     }
   });
 
@@ -292,43 +278,77 @@ function switchTab(tabId) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+function toggleMenuDrawer() {
+  const drawer = document.getElementById('menuDrawer');
+  const overlay = document.getElementById('drawerOverlay');
+  if (!drawer || !overlay) return;
+  const isClosed = drawer.classList.contains('translate-x-full');
+  if (isClosed) {
+    drawer.classList.remove('translate-x-full');
+    overlay.classList.remove('hidden');
+  } else {
+    drawer.classList.add('translate-x-full');
+    overlay.classList.add('hidden');
+  }
+}
+
+function initGlobalSearch() {
+  if (!dom.globalSearch) return;
+  dom.globalSearch.addEventListener('input', (e) => {
+    const q = e.target.value.toLowerCase().trim();
+    document.querySelectorAll('.activity-row').forEach(row => {
+      row.style.display = row.innerText.toLowerCase().includes(q) ? '' : 'none';
+    });
+    if (state.currentTab === 'queue-downloads') {
+      renderQueueCards(q);
+    }
+  });
+}
+
+function clearGlobalSearch() {
+  if (dom.globalSearch) dom.globalSearch.value = '';
+  document.querySelectorAll('.activity-row').forEach(row => {
+    row.style.display = '';
+  });
+  if (state.currentTab === 'queue-downloads') renderQueueCards('');
+  showToast('Filter pencarian dibersihkan', 'info');
+}
+
 // ===================================================================
 // UNIVERSAL DOWNLOADER LOGIC
 // ===================================================================
 function initUniversalDownloader() {
-  // Preset chips auto-fill
   document.querySelectorAll('.preset-chip').forEach(chip => {
     chip.addEventListener('click', () => {
       const sampleUrl = chip.dataset.sample;
       dom.urlInput.value = sampleUrl;
-      showToast('Preset tautan dipilih. Menganalisis...', 'info');
-      dom.formSingleAnalyze.dispatchEvent(new Event('submit'));
+      dom.urlInput.focus();
+      showToast('Tautan contoh dimuat. Klik Analyze untuk mulai.', 'info');
     });
   });
 
-  // Paste button
   if (dom.btnPasteUrl) {
     dom.btnPasteUrl.addEventListener('click', async () => {
       try {
         const text = await navigator.clipboard.readText();
         if (text) {
           dom.urlInput.value = text.trim();
-          showToast('Tautan berhasil ditempel dari clipboard!', 'success');
+          showToast('Tautan ditempel dari clipboard!', 'success');
         }
-      } catch (err) {
+      } catch {
         dom.urlInput.focus();
         showToast('Gunakan Ctrl+V untuk menempel URL.', 'info');
       }
     });
   }
 
-  // Toggle batch panel
   if (dom.btnToggleBatch) {
     dom.btnToggleBatch.addEventListener('click', () => {
       dom.batchPanel.classList.toggle('hidden');
       dom.batchPanel.classList.toggle('flex');
     });
   }
+
   if (dom.btnCloseBatch) {
     dom.btnCloseBatch.addEventListener('click', () => {
       dom.batchPanel.classList.add('hidden');
@@ -336,7 +356,13 @@ function initUniversalDownloader() {
     });
   }
 
-  // Single URL Analyze Form Submit
+  if (dom.chkUseDohStudio) {
+    dom.chkUseDohStudio.addEventListener('change', (e) => {
+      state.settings.useDoh = e.target.checked;
+      localStorage.setItem('omnifetch_doh_active', String(state.settings.useDoh));
+    });
+  }
+
   dom.formSingleAnalyze.addEventListener('submit', async (e) => {
     e.preventDefault();
     const url = dom.urlInput.value.trim();
@@ -349,14 +375,14 @@ function initUniversalDownloader() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          url: url,
+          url,
           use_doh: state.settings.useDoh,
           include_images: true
         })
       });
 
       const data = await res.json();
-      setButtonLoading(dom.btnAnalyze, dom.analyzeBtnText, false, 'Analyze Media');
+      setButtonLoading(dom.btnAnalyze, dom.analyzeBtnText, false, 'Analyze');
 
       if (!data.success || !data.items || data.items.length === 0) {
         showToast(data.error || 'Gagal mengekstrak media dari tautan ini.', 'error');
@@ -366,11 +392,10 @@ function initUniversalDownloader() {
       state.activeItem = data.items[0];
       populateMediaStudioCard(data.items[0], data.platform);
 
-      // If collection
       if (data.items.length > 1) {
         state.collectionItems = data.items;
         renderCollectionGrid(data.items);
-        dom.collectionTitle.textContent = `Koleksi Terdeteksi: ${data.items.length} Media (${data.platform})`;
+        dom.collectionTitle.textContent = `Koleksi Terdeteksi (${data.items.length} Media)`;
         dom.collectionSection.classList.remove('hidden');
         dom.collectionSection.classList.add('flex');
       } else {
@@ -378,7 +403,6 @@ function initUniversalDownloader() {
         dom.collectionSection.classList.remove('flex');
       }
 
-      // Add to recent history
       addToHistory({
         title: data.items[0].title,
         platform: data.platform,
@@ -387,29 +411,28 @@ function initUniversalDownloader() {
         thumbnail: data.items[0].thumbnail,
         url: data.items[0].url,
         referer: data.items[0].referer,
-        time: new Date().toLocaleTimeString()
+        source_page: url,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       });
 
-      showToast(`Berhasil menganalisis media dari ${data.platform}!`, 'success');
-
+      showToast(`Media dari ${data.platform} siap diunduh!`, 'success');
     } catch (err) {
-      setButtonLoading(dom.btnAnalyze, dom.analyzeBtnText, false, 'Analyze Media');
+      setButtonLoading(dom.btnAnalyze, dom.analyzeBtnText, false, 'Analyze');
       showToast(`Kesalahan jaringan: ${err.message}`, 'error');
     }
   });
 
-  // Batch Analyze Submit
   dom.btnStartBatchAnalyze.addEventListener('click', async () => {
     const raw = dom.batchUrlsInput.value.trim();
     if (!raw) {
-      showToast('Masukkan minimal satu tautan pada teks batch.', 'info');
+      showToast('Masukkan minimal satu tautan.', 'info');
       return;
     }
-    const lines = raw.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+    const lines = raw.split('\n').map(l => l.trim()).filter(Boolean);
     if (lines.length === 0) return;
 
     dom.btnStartBatchAnalyze.disabled = true;
-    dom.btnStartBatchAnalyze.innerHTML = `<span class="material-symbols-outlined text-[15px] animate-spin">refresh</span> Memproses (${lines.length})...`;
+    dom.btnStartBatchAnalyze.textContent = `Memproses (${lines.length})...`;
 
     try {
       const res = await fetch('/api/batch-inspect', {
@@ -424,126 +447,105 @@ function initUniversalDownloader() {
 
       const list = await res.json();
       dom.btnStartBatchAnalyze.disabled = false;
-      dom.btnStartBatchAnalyze.innerHTML = `<span class="material-symbols-outlined text-[15px]">play_arrow</span> Proses Semua Link`;
+      dom.btnStartBatchAnalyze.textContent = 'Proses Semua Link';
 
       const allItems = [];
       list.forEach(r => {
-        if (r.success && r.items) {
-          allItems.push(...r.items);
-        }
+        if (r.success && r.items) allItems.push(...r.items);
       });
 
       if (allItems.length === 0) {
-        showToast('Tidak ada media yang berhasil diekstrak dari batch.', 'error');
+        showToast('Tidak ada media ditemukan dari batch.', 'error');
         return;
       }
 
       state.collectionItems = allItems;
       renderCollectionGrid(allItems);
-      dom.collectionTitle.textContent = `Batch Berhasil: Total ${allItems.length} Media`;
+      dom.collectionTitle.textContent = `Batch Selesai (${allItems.length} Media)`;
       dom.collectionSection.classList.remove('hidden');
       dom.collectionSection.classList.add('flex');
       dom.batchPanel.classList.add('hidden');
       dom.batchPanel.classList.remove('flex');
-
-      showToast(`Batch selesai! ${allItems.length} media ditemukan.`, 'success');
-
+      showToast(`Ditemukan ${allItems.length} media!`, 'success');
     } catch (err) {
       dom.btnStartBatchAnalyze.disabled = false;
-      dom.btnStartBatchAnalyze.innerHTML = `<span class="material-symbols-outlined text-[15px]">play_arrow</span> Proses Semua Link`;
+      dom.btnStartBatchAnalyze.textContent = 'Proses Semua Link';
       showToast(`Kesalahan batch: ${err.message}`, 'error');
     }
   });
 
-  // Studio Save Local CTA
   dom.btnFetchAndDownload.addEventListener('click', () => {
     if (!state.activeItem) {
-      showToast('Silakan analisis media terlebih dahulu.', 'info');
+      showToast('Analisis tautan media terlebih dahulu.', 'info');
       return;
     }
     saveItemToLocal(state.activeItem);
   });
 
-  // Studio Add to Queue CTA
   dom.btnAddToQueueStudio.addEventListener('click', () => {
     if (!state.activeItem) {
-      showToast('Silakan analisis media terlebih dahulu.', 'info');
+      showToast('Analisis tautan media terlebih dahulu.', 'info');
       return;
     }
     addToQueue(state.activeItem);
-    showToast('Media dimasukkan ke antrean download!', 'success');
+    showToast('Media ditambahkan ke Queue!', 'success');
   });
 
-  // Studio Browser DL CTA
   dom.btnBrowserDownloadStudio.addEventListener('click', () => {
     if (!state.activeItem) {
-      showToast('Silakan analisis media terlebih dahulu.', 'info');
+      showToast('Analisis tautan media terlebih dahulu.', 'info');
       return;
     }
     triggerBrowserDownload(state.activeItem);
   });
 
-  // Studio Play Preview Overlay (Plays inside studio frame)
   dom.studioPlayOverlay.addEventListener('click', () => {
     if (state.activeItem) {
       playMediaInStudio(state.activeItem);
+    } else {
+      showToast('Tempel URL dan klik Analyze untuk memutar preview.', 'info');
     }
   });
 
-  // Format pipeline tabs
   document.querySelectorAll('.pipeline-tab').forEach(tab => {
     tab.addEventListener('click', () => {
       document.querySelectorAll('.pipeline-tab').forEach(t => {
-        t.classList.remove('active', 'bg-white', 'text-primary', 'shadow-xs', 'font-semibold');
-        t.classList.add('text-on-surface-variant');
+        t.classList.remove('active', 'bg-indigo-600', 'text-white', 'font-semibold');
+        t.classList.add('glass-pill', 'text-slate-700', 'font-medium');
       });
-      tab.classList.add('active', 'bg-white', 'text-primary', 'shadow-xs', 'font-semibold');
-      tab.classList.remove('text-on-surface-variant');
-      showToast(`Target Pipeline: ${tab.textContent.trim()}`, 'info');
+      tab.classList.add('active', 'bg-indigo-600', 'text-white', 'font-semibold');
+      tab.classList.remove('glass-pill', 'text-slate-700', 'font-medium');
+      showToast(`Format dipilih: ${tab.textContent.trim()}`, 'info');
     });
   });
 
-  // Download All Collection
   dom.btnDownloadAllCollection.addEventListener('click', async () => {
     if (!state.collectionItems || state.collectionItems.length === 0) return;
-    showToast(`Memulai download beruntun ${state.collectionItems.length} media...`, 'info');
+    showToast(`Mengunduh ${state.collectionItems.length} media...`, 'info');
     for (const item of state.collectionItems) {
       await saveItemToLocal(item, false);
     }
-    showToast('Seluruh koleksi media telah berhasil diunduh!', 'success');
+    showToast('Semua koleksi berhasil diunduh!', 'success');
   });
 }
 
 function populateMediaStudioCard(item, platform) {
   dom.studioTitle.textContent = item.title;
-  dom.studioPlatformTag.textContent = platform || 'Universal Stream';
-  dom.studioMediaId.textContent = `ID: ${item.id}`;
-  dom.studioAuthor.innerHTML = `<span class="material-symbols-outlined text-[14px] text-primary">account_circle</span> <span>${item.extractor}</span>`;
+  dom.studioPlatformTag.textContent = platform || 'Stream';
+  dom.studioAuthor.textContent = item.extractor || 'OmniFetch';
   dom.studioSize.textContent = item.size_human || 'Direct Stream';
-  dom.btnDownloadSizeBadge.textContent = item.size_human || '42.6 MB';
+  dom.btnDownloadSizeBadge.textContent = `${item.size_human || 'Download'} ›`;
+  dom.studioDuration.textContent = item.duration || '00:30';
+  dom.studioResolution.textContent = item.quality || 'HD';
 
-  // Badges & Orientations
-  if (item.duration) {
-    dom.studioDuration.innerHTML = `<span class="material-symbols-outlined text-[13px] text-primary-fixed-dim">schedule</span> ${item.duration}`;
-  }
-  if (item.quality) {
-    dom.studioResolution.textContent = item.quality;
-    if (item.quality.includes('x')) {
-      const parts = item.quality.split('x');
-      const w = parseInt(parts[0], 10);
-      const h = parseInt(parts[1], 10);
-      dom.badgeOrientation.textContent = h > w ? '9:16 VERTICAL' : '16:9 HORIZONTAL';
-    }
-  }
-
-  // Watermark badge for TikTok
-  if (platform.toLowerCase().includes('tiktok')) {
-    dom.badgeWatermark.style.display = 'inline-flex';
+  if ((platform || '').toLowerCase().includes('tiktok')) {
+    dom.badgeWatermark.classList.remove('hidden');
+    dom.badgeWatermark.classList.add('inline-flex');
   } else {
-    dom.badgeWatermark.style.display = 'none';
+    dom.badgeWatermark.classList.add('hidden');
+    dom.badgeWatermark.classList.remove('inline-flex');
   }
 
-  // Robust Thumbnail display
   const finalThumbSrc = resolveThumbnailUrl(item.thumbnail, platform, item.title);
   dom.studioThumbnailImg.onerror = () => {
     dom.studioThumbnailImg.src = getPlatformFallbackPoster(platform, item.title);
@@ -551,6 +553,7 @@ function populateMediaStudioCard(item, platform) {
   dom.studioThumbnailImg.src = finalThumbSrc;
   dom.studioThumbnailImg.classList.remove('hidden');
   dom.studioVideoPlayer.classList.add('hidden');
+  dom.studioVideoPlayer.pause();
   dom.studioPlayOverlay.classList.remove('hidden');
 }
 
@@ -559,7 +562,6 @@ function playMediaInStudio(item) {
     openPreviewModal(item);
     return;
   }
-  
   const previewSrc = `/api/preview?url=${encodeURIComponent(item.url)}&referer=${encodeURIComponent(item.referer || '')}&doh=${state.settings.useDoh}`;
   dom.studioThumbnailImg.classList.add('hidden');
   dom.studioPlayOverlay.classList.add('hidden');
@@ -573,147 +575,89 @@ function renderCollectionGrid(items) {
   dom.collectionGrid.innerHTML = '';
   items.forEach((item) => {
     const card = document.createElement('div');
-    card.className = 'glass-card rounded-2xl p-3 flex flex-col justify-between gap-2.5 transition-all hover:shadow-md';
-    
+    card.className = 'glass-panel rounded-[22px] p-3.5 flex flex-col justify-between gap-2.5';
     const thumbUrl = resolveThumbnailUrl(item.thumbnail, item.extractor, item.title);
-    
+
     card.innerHTML = `
-      <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-black/10 group cursor-pointer">
-        <img 
-          src="${thumbUrl}" 
-          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" 
-          alt="Thumb"
+      <div class="relative w-full aspect-video rounded-xl overflow-hidden bg-slate-900 group cursor-pointer">
+        <img
+          src="${thumbUrl}"
+          class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+          alt="Media"
           referrerpolicy="no-referrer"
           onerror="this.onerror=null; this.src=getPlatformFallbackPoster('${escapeXml(item.extractor)}', '${escapeXml(item.title)}')"
         />
-        <div class="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-          <span class="w-8 h-8 rounded-full bg-white/95 text-primary flex items-center justify-center shadow-md">
-            <span class="material-symbols-outlined text-[18px] ml-0.5">play_arrow</span>
-          </span>
-        </div>
-        <span class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/70 text-white text-[9px] font-mono">
-          ${item.format.toUpperCase()}
+        <span class="absolute bottom-1.5 right-1.5 px-2 py-0.5 rounded-full bg-black/70 text-white text-[10px] font-mono">
+          ${escapeHtml((item.format || 'mp4').toUpperCase())}
         </span>
       </div>
-      <div class="flex flex-col gap-0.5">
-        <h4 class="text-xs font-bold text-on-surface truncate" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</h4>
-        <div class="flex items-center justify-between text-[10px] text-outline font-mono">
-          <span>${item.size_human || 'Direct'}</span>
-          <span class="text-primary font-semibold">${item.extractor}</span>
-        </div>
+      <div class="min-w-0">
+        <h4 class="text-xs font-bold text-slate-900 truncate" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</h4>
+        <p class="text-[11px] text-slate-500 mt-0.5">${item.size_human || 'Direct'} • ${escapeHtml(item.extractor || 'Media')}</p>
       </div>
-      <div class="flex items-center gap-1.5 pt-0.5">
-        <button class="btn-item-save flex-1 py-1.5 px-2 rounded-xl bg-primary text-white text-xs font-semibold shadow-xs hover:brightness-105 active:scale-95 transition-all flex items-center justify-center gap-1">
-          <span class="material-symbols-outlined text-[13px]">download</span>
-          <span>Simpan</span>
-        </button>
-        <button class="btn-item-queue p-1.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface-variant transition-colors" title="Add to Queue">
-          <span class="material-symbols-outlined text-[15px]">playlist_add</span>
-        </button>
+      <div class="flex items-center gap-2">
+        <button type="button" class="btn-item-save nav-pill-active flex-1 py-1.5 rounded-full text-xs font-semibold">Simpan</button>
+        <button type="button" class="btn-item-queue glass-pill px-3 py-1.5 rounded-full text-xs font-semibold text-slate-700 hover:bg-white">+ Queue</button>
       </div>
     `;
 
-    // Preview
     card.querySelector('.relative').addEventListener('click', () => openPreviewModal(item));
-    // Save
     card.querySelector('.btn-item-save').addEventListener('click', () => saveItemToLocal(item));
-    // Queue
     card.querySelector('.btn-item-queue').addEventListener('click', () => {
       addToQueue(item);
-      showToast('Media dimasukkan ke antrean download!', 'success');
+      showToast('Ditambahkan ke Queue!', 'success');
     });
 
     dom.collectionGrid.appendChild(card);
   });
 }
 
-function renderRecentCards() {
-  dom.recentCardsGrid.innerHTML = '';
-  const samples = state.history.slice(0, 4);
+function renderRecentTable() {
+  if (!dom.recentTableBody) return;
+  dom.recentTableBody.innerHTML = '';
 
-  // If empty, fill with default showcase samples using guaranteed vector posters
-  if (samples.length === 0) {
-    const demoItems = [
-      {
-        title: 'Architectural Spatial Moods 2026',
-        platform: 'Instagram Reels',
-        size: '28.4 MB',
-        duration: '0:32',
-        thumbnail: getPlatformFallbackPoster('Instagram Reels', 'Architectural Spatial Moods 2026'),
-        url: 'https://instagram.com/reels'
-      },
-      {
-        title: 'Synthesizer Workflow Masterclass',
-        platform: 'Facebook Watch',
-        size: '89.1 MB',
-        duration: '1:45',
-        thumbnail: getPlatformFallbackPoster('Facebook Watch', 'Synthesizer Workflow Masterclass'),
-        url: 'https://facebook.com/watch'
-      },
-      {
-        title: 'Liquid Chrome Shaders 4K',
-        platform: 'TikTok (Clean)',
-        size: '14.8 MB',
-        duration: '0:15',
-        thumbnail: getPlatformFallbackPoster('TikTok (Clean)', 'Liquid Chrome Shaders 4K'),
-        url: 'https://tiktok.com/@trend/video'
-      },
-      {
-        title: 'Bali Drone Sunset Raw HDR',
-        platform: 'WhatsApp HD',
-        size: '22.1 MB',
-        duration: '0:29',
-        thumbnail: getPlatformFallbackPoster('WhatsApp HD', 'Bali Drone Sunset Raw HDR'),
-        url: 'https://whatsapp.com'
-      }
-    ];
-    samples.push(...demoItems);
+  const rows = state.history.slice(0, 5);
+  dom.historyCounterBadge.textContent = `${rows.length} Items`;
+
+  if (rows.length === 0) {
+    dom.recentTableBody.innerHTML = `
+      <tr>
+        <td colspan="4" class="py-6 text-center text-xs text-slate-500">
+          Belum ada riwayat unduhan. Tempel tautan di atas untuk memulai.
+        </td>
+      </tr>
+    `;
+    return;
   }
 
-  dom.historyCounterBadge.textContent = `${samples.length} Sessions`;
+  rows.forEach(item => {
+    const tr = document.createElement('tr');
+    tr.className = 'activity-row hover:bg-white/40 transition';
+    const thumb = resolveThumbnailUrl(item.thumbnail, item.platform, item.title);
 
-  samples.forEach(item => {
-    const card = document.createElement('div');
-    card.className = 'p-2.5 rounded-2xl bg-surface-container-lowest/80 backdrop-blur-xl shadow-xs hover:shadow-md transition-all flex gap-2.5 items-center border border-white/70 group';
-    
-    const finalThumb = resolveThumbnailUrl(item.thumbnail, item.platform, item.title);
-
-    card.innerHTML = `
-      <div class="w-16 h-18 sm:w-16 sm:h-20 rounded-xl overflow-hidden bg-surface-container shrink-0 relative">
-        <img 
-          src="${finalThumb}" 
-          class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" 
-          alt="Recent"
-          referrerpolicy="no-referrer"
-          onerror="this.onerror=null; this.src=getPlatformFallbackPoster('${escapeXml(item.platform)}', '${escapeXml(item.title)}')"
-        />
-        <span class="absolute bottom-1 right-1 font-mono text-[8px] px-1 rounded bg-black/80 text-white">
-          ${item.duration || '0:30'}
-        </span>
-      </div>
-      <div class="flex flex-col justify-between flex-1 min-w-0">
-        <div class="flex flex-col">
-          <div class="flex items-center gap-1 text-[10px] font-mono text-primary font-semibold truncate">
-            <span>${item.platform || 'Media'}</span>
-          </div>
-          <span class="text-xs font-bold text-on-surface truncate">${escapeHtml(item.title)}</span>
-          <span class="text-[10px] text-outline font-mono truncate">${item.size || 'Direct'}</span>
+    tr.innerHTML = `
+      <td class="py-2.5 pr-2">
+        <div class="flex items-center gap-2.5 min-w-0 max-w-[230px]">
+          <img src="${thumb}" class="w-9 h-9 rounded-xl object-cover shrink-0 bg-slate-200" referrerpolicy="no-referrer"
+            onerror="this.onerror=null; this.src=getPlatformFallbackPoster('${escapeXml(item.platform)}', '${escapeXml(item.title)}')" />
+          <span class="font-semibold text-slate-800 truncate">${escapeHtml(item.title)}</span>
         </div>
-        <div class="flex items-center justify-between mt-1">
-          <span class="text-[11px] font-mono font-bold text-primary">${item.size || 'Parsed'}</span>
-          <button class="w-6 h-6 rounded-full bg-surface-container-low hover:bg-primary hover:text-white flex items-center justify-center text-on-surface-variant transition-colors" title="Buka dan Unduh">
-            <span class="material-symbols-outlined text-[14px]">file_download</span>
-          </button>
-        </div>
-      </div>
+      </td>
+      <td class="py-2.5">
+        <span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 text-[11px] font-semibold">${escapeHtml(item.platform || 'Media')}</span>
+      </td>
+      <td class="py-2.5 text-slate-600 font-mono text-xs">${escapeHtml(item.size || 'Direct')}</td>
+      <td class="py-2.5 text-right">
+        <button type="button" class="btn-reanalyze px-3 py-1 rounded-full glass-pill text-[11px] font-semibold text-slate-700 hover:bg-white transition">Load</button>
+      </td>
     `;
 
-    card.querySelector('button').addEventListener('click', () => {
-      dom.urlInput.value = item.url;
+    tr.querySelector('.btn-reanalyze').addEventListener('click', () => {
+      dom.urlInput.value = item.source_page || item.url;
       dom.formSingleAnalyze.dispatchEvent(new Event('submit'));
     });
 
-    dom.recentCardsGrid.appendChild(card);
+    dom.recentTableBody.appendChild(tr);
   });
 }
 
@@ -721,292 +665,196 @@ function renderRecentCards() {
 // HLS STREAM MUXER LOGIC
 // ===================================================================
 function initHlsMuxer() {
-  // Populate initial demo stream variants
   renderHlsVariants([
-    { label: "Stream #0 · Video 1080p @ 60fps", resolution: "1920x1080", bandwidth_kbps: 4800, codecs: "avc1.64002a" },
-    { label: "Stream #1 · Video 720p @ 30fps", resolution: "1280x720", bandwidth_kbps: 2400, codecs: "avc1.4d401f" },
-    { label: "Stream #2 · Audio Track EN (Primary Master)", resolution: "AAC Stereo", bandwidth_kbps: 192, codecs: "mp4a.40.2" }
+    { label: 'Stream #0 · Video 1080p @ 60fps', resolution: '1920x1080', bandwidth_kbps: 4800, codecs: 'avc1.64002a' },
+    { label: 'Stream #1 · Video 720p @ 30fps', resolution: '1280x720', bandwidth_kbps: 2400, codecs: 'avc1.4d401f' },
+    { label: 'Stream #2 · Audio Track AAC', resolution: 'Stereo', bandwidth_kbps: 192, codecs: 'mp4a.40.2' }
   ]);
 
-  // Inspect Manifest
   dom.btnInspectHls.addEventListener('click', async () => {
     const url = dom.hlsUrlInput.value.trim();
     if (!url) return;
 
-    setButtonLoading(dom.btnInspectHls, dom.btnInspectHlsText, true, 'Parsing Manifest...');
+    setButtonLoading(dom.btnInspectHls, dom.btnInspectHlsText, true, 'Inspecting...');
 
     try {
       const res = await fetch('/api/hls/inspect', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          url: url,
-          use_doh: state.settings.useDoh
-        })
+        body: JSON.stringify({ url, use_doh: state.settings.useDoh })
       });
-
       const data = await res.json();
-      setButtonLoading(dom.btnInspectHls, dom.btnInspectHlsText, false, 'Inspect Manifest');
+      setButtonLoading(dom.btnInspectHls, dom.btnInspectHlsText, false, 'Inspect Stream');
 
       if (!data.success) {
         showToast(data.error || 'Gagal memparsing manifest HLS.', 'error');
         return;
       }
 
-      dom.hlsStreamsCountBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-primary"></span> <span>PARSED ${data.total_streams} STREAMS</span>`;
-      renderHlsVariants(data.streams, data.audio_tracks);
-      renderSegmentMatrix(100);
-      showToast(`Berhasil menganalisis HLS: ${data.total_streams} varian stream ditemukan!`, 'success');
-
+      dom.hlsStreamsCountBadge.textContent = `${data.total_streams} Streams`;
+      renderHlsVariants(data.streams);
+      showToast(`Ditemukan ${data.total_streams} varian stream!`, 'success');
     } catch (err) {
-      setButtonLoading(dom.btnInspectHls, dom.btnInspectHlsText, false, 'Inspect Manifest');
-      showToast(`Error HLS inspect: ${err.message}`, 'error');
+      setButtonLoading(dom.btnInspectHls, dom.btnInspectHlsText, false, 'Inspect Stream');
+      showToast(`Error HLS: ${err.message}`, 'error');
     }
   });
 
-  // Container selector
   document.querySelectorAll('.container-choice').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.container-choice').forEach(b => {
-        b.classList.remove('active', 'bg-primary', 'text-white', 'font-bold');
-        b.classList.add('bg-surface-container-high', 'text-on-surface', 'font-medium');
+        b.classList.remove('active', 'nav-pill-active', 'font-bold');
+        b.classList.add('glass-pill', 'text-slate-700', 'font-semibold');
       });
-      btn.classList.add('active', 'bg-primary', 'text-white', 'font-bold');
-      btn.classList.remove('bg-surface-container-high', 'text-on-surface', 'font-medium');
+      btn.classList.add('active', 'nav-pill-active', 'font-bold');
+      btn.classList.remove('glass-pill', 'text-slate-700', 'font-semibold');
     });
   });
 
-  // Codec selector
   document.querySelectorAll('.codec-choice').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.codec-choice').forEach(b => {
-        b.classList.remove('active', 'bg-primary-fixed', 'text-on-primary-fixed', 'font-bold');
-        b.classList.add('bg-surface-container-high', 'text-on-surface', 'font-medium');
+        b.classList.remove('active', 'bg-indigo-50', 'border', 'border-indigo-300', 'text-indigo-900', 'font-bold');
+        b.classList.add('glass-pill', 'text-slate-700', 'font-semibold');
       });
-      btn.classList.add('active', 'bg-primary-fixed', 'text-on-primary-fixed', 'font-bold');
-      btn.classList.remove('bg-surface-container-high', 'text-on-surface', 'font-medium');
+      btn.classList.add('active', 'bg-indigo-50', 'border', 'border-indigo-300', 'text-indigo-900', 'font-bold');
+      btn.classList.remove('glass-pill', 'text-slate-700', 'font-semibold');
     });
   });
 
-  // Run Muxing
   dom.btnRunHlsMux.addEventListener('click', async () => {
     const url = dom.hlsUrlInput.value.trim();
     if (!url) {
       showToast('Masukkan URL HLS (.m3u8) terlebih dahulu.', 'info');
       return;
     }
-
     const containerBtn = document.querySelector('.container-choice.active');
-    const container = containerBtn ? containerBtn.dataset.val : 'mp4';
-
     const codecBtn = document.querySelector('.codec-choice.active');
+    const container = containerBtn ? containerBtn.dataset.val : 'mp4';
     const codec = codecBtn ? codecBtn.dataset.val : 'copy';
 
-    setButtonLoading(dom.btnRunHlsMux, dom.btnRunHlsMuxText, true, 'Muxing with FFmpeg...');
-    showToast('FFmpeg multiplexing dimulai. Muxing segmen video & audio...', 'info');
+    setButtonLoading(dom.btnRunHlsMux, dom.btnRunHlsMuxText, true, 'Muxing...');
+    showToast('FFmpeg mulai memproses muxing HLS...', 'info');
 
     try {
       const res = await fetch('/api/hls/mux', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          url: url,
-          output_format: container,
-          video_mode: codec
-        })
+        body: JSON.stringify({ url, output_format: container, video_mode: codec })
       });
-
       const data = await res.json();
-      setButtonLoading(dom.btnRunHlsMux, dom.btnRunHlsMuxText, false, 'Start FFmpeg Stream Muxing');
+      setButtonLoading(dom.btnRunHlsMux, dom.btnRunHlsMuxText, false, 'Start FFmpeg Muxing');
 
       if (data.success) {
-        showToast(`Muxing Selesai! (${data.size_mb} MB) -> ${data.filename}`, 'success');
+        showToast(`Muxing Selesai (${data.size_mb} MB): ${data.filename}`, 'success');
         addToHistory({
           title: data.filename,
-          platform: 'HLS Live Muxer',
+          platform: 'HLS Muxer',
           size: `${data.size_mb} MB`,
-          duration: 'Live Stream',
+          duration: 'HLS',
           thumbnail: getPlatformFallbackPoster('HLS Live', data.filename),
-          url: url,
-          time: new Date().toLocaleTimeString()
+          url,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
         });
       } else {
         showToast(`Gagal muxing: ${data.detail || data.error}`, 'error');
       }
     } catch (err) {
-      setButtonLoading(dom.btnRunHlsMux, dom.btnRunHlsMuxText, false, 'Start FFmpeg Stream Muxing');
-      showToast(`Kesalahan muxing: ${err.message}`, 'error');
+      setButtonLoading(dom.btnRunHlsMux, dom.btnRunHlsMuxText, false, 'Start FFmpeg Muxing');
+      showToast(`Error muxing: ${err.message}`, 'error');
     }
   });
 }
 
-function renderHlsVariants(streams, audioTracks) {
+function renderHlsVariants(streams) {
   if (!streams || streams.length === 0) return;
   dom.hlsStreamVariantsList.innerHTML = '';
 
   streams.forEach((s, idx) => {
     const row = document.createElement('div');
     const isSelected = idx === 0;
-    row.className = `stream-variant-row ${isSelected ? 'selected bg-primary-fixed/40 border-primary-fixed' : 'bg-surface-container-low border-transparent hover:bg-surface-container'} flex items-center justify-between p-2.5 sm:p-3 rounded-xl text-on-surface shadow-xs transition-all cursor-pointer border`;
+    row.className = `stream-variant-row ${isSelected ? 'bg-indigo-50/90 border-indigo-300' : 'bg-white/60 border-white'} flex items-center justify-between p-3 rounded-2xl border cursor-pointer transition hover:bg-white`;
     row.innerHTML = `
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-5 h-5 sm:w-6 sm:h-6 rounded-lg ${isSelected ? 'bg-primary text-white' : 'bg-surface-container-highest text-on-surface-variant'} flex items-center justify-center text-xs shrink-0">
-          ${isSelected ? '<span class="material-symbols-outlined text-[15px]">check</span>' : '<span class="w-1.5 h-1.5 rounded-full bg-outline-variant"></span>'}
-        </div>
-        <div class="flex flex-col min-w-0">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="text-xs font-bold text-on-surface truncate">${escapeHtml(s.label)}</span>
-            <span class="text-[9px] font-mono px-1 rounded ${isSelected ? 'bg-primary-container text-white' : 'bg-surface-container-high text-on-surface-variant'} font-bold shrink-0">${s.resolution}</span>
-          </div>
-          <span class="text-[10px] text-on-surface-variant font-mono truncate">Codec: ${s.codecs}</span>
-        </div>
+      <div class="min-w-0 pr-2">
+        <p class="text-xs font-bold text-slate-900 truncate">${escapeHtml(s.label)}</p>
+        <p class="text-[11px] text-slate-500 font-mono truncate">${escapeHtml(s.resolution)} • ${escapeHtml(s.codecs)}</p>
       </div>
-      <div class="flex items-center gap-1.5 pl-2 shrink-0">
-        <span class="text-xs font-mono font-bold text-primary">${s.bandwidth_kbps} kbps</span>
-        <span class="material-symbols-outlined text-[16px] text-primary">videocam</span>
-      </div>
+      <span class="text-xs font-mono font-bold text-indigo-700 shrink-0">${s.bandwidth_kbps} kbps</span>
     `;
-
     row.addEventListener('click', () => {
       document.querySelectorAll('.stream-variant-row').forEach(r => {
-        r.classList.remove('selected', 'bg-primary-fixed/40', 'border-primary-fixed');
-        r.classList.add('bg-surface-container-low', 'border-transparent');
+        r.classList.remove('bg-indigo-50/90', 'border-indigo-300');
+        r.classList.add('bg-white/60', 'border-white');
       });
-      row.classList.add('selected', 'bg-primary-fixed/40', 'border-primary-fixed');
-      row.classList.remove('bg-surface-container-low', 'border-transparent');
+      row.classList.add('bg-indigo-50/90', 'border-indigo-300');
+      row.classList.remove('bg-white/60', 'border-white');
     });
-
     dom.hlsStreamVariantsList.appendChild(row);
   });
 }
 
-function renderSegmentMatrix(count = 84) {
-  dom.segmentMatrixContainer.innerHTML = '';
-  for (let i = 0; i < 100; i++) {
-    const block = document.createElement('div');
-    block.className = 'h-2.5 sm:h-3 rounded-xs transition-colors duration-500';
-    if (i < count) {
-      block.classList.add('bg-primary-container');
-    } else if (i < count + 6) {
-      block.classList.add('bg-secondary', 'animate-pulse');
-    } else {
-      block.classList.add('bg-surface-container-high');
-    }
-    dom.segmentMatrixContainer.appendChild(block);
-  }
-}
-
 function loadSampleHls() {
   dom.hlsUrlInput.value = 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8';
-  dom.btnInspectHls.dispatchEvent(new Event('click'));
+  dom.btnInspectHls.click();
 }
 
 // ===================================================================
-// QUEUE & DOWNLOAD MANAGER LOGIC
+// QUEUE & DOWNLOAD MANAGER
 // ===================================================================
 function initQueueManager() {
-  if (state.queue.length === 0) {
-    state.queue = [
-      {
-        id: 'q_101',
-        title: 'Viral Sound Trends — Compilation 2026 #dance #viral',
-        platform: 'tiktok',
-        resolution: '1080x1920 MP4',
-        progress: 72,
-        speed: '12.4 MB/s',
-        eta: '3s',
-        status: 'downloading',
-        thumbnail: getPlatformFallbackPoster('TikTok', 'Viral Sound Trends 2026'),
-        url: 'https://tiktok.com'
-      },
-      {
-        id: 'q_102',
-        title: 'Cyberpunk Drone Infiltration Cinema 4K',
-        platform: 'instagram',
-        resolution: '2160x3840 MP4',
-        progress: 45,
-        speed: '18.1 MB/s',
-        eta: '8s',
-        status: 'downloading',
-        thumbnail: getPlatformFallbackPoster('Instagram', 'Cyberpunk Drone Infiltration Cinema 4K'),
-        url: 'https://instagram.com'
-      },
-      {
-        id: 'q_103',
-        title: 'Live Stage Festival Master Stream (HLS)',
-        platform: 'hls',
-        resolution: '1080p60 HLS Mux',
-        progress: 94,
-        speed: '24.2 MB/s',
-        eta: '1s',
-        status: 'downloading',
-        thumbnail: getPlatformFallbackPoster('HLS Live', 'Live Stage Festival Master Stream'),
-        url: 'https://streamflow.net'
-      }
-    ];
-    saveQueue();
-  }
-
   renderQueueCards();
 
-  // Search queue
   dom.queueSearchInput.addEventListener('input', (e) => {
-    const q = e.target.value.toLowerCase().trim();
-    renderQueueCards(q);
+    renderQueueCards(e.target.value.toLowerCase().trim());
   });
 
-  // Filter chips
   dom.queueFilterChips.querySelectorAll('.queue-chip').forEach(chip => {
     chip.addEventListener('click', () => {
       dom.queueFilterChips.querySelectorAll('.queue-chip').forEach(c => {
-        c.classList.remove('active', 'bg-primary', 'text-white', 'font-semibold');
-        c.classList.add('bg-white', 'text-on-surface-variant', 'font-medium');
+        c.classList.remove('active', 'nav-pill-active', 'font-semibold');
+        c.classList.add('glass-pill', 'text-slate-700', 'font-medium');
       });
-      chip.classList.add('active', 'bg-primary', 'text-white', 'font-semibold');
-      chip.classList.remove('bg-white', 'text-on-surface-variant', 'font-medium');
-
-      const filter = chip.dataset.filter;
-      renderQueueCards('', filter);
+      chip.classList.add('active', 'nav-pill-active', 'font-semibold');
+      chip.classList.remove('glass-pill', 'text-slate-700', 'font-medium');
+      renderQueueCards('', chip.dataset.filter);
     });
   });
 
-  // Controls
   dom.btnPauseAllQueue.addEventListener('click', () => {
-    state.queue.forEach(item => {
-      if (item.status === 'downloading') item.status = 'paused';
-    });
+    state.queue.forEach(item => { if (item.status === 'downloading') item.status = 'paused'; });
     saveQueue();
     renderQueueCards();
-    showToast('Seluruh antrean download dijeda.', 'info');
+    showToast('Antrean dijeda.', 'info');
   });
 
   dom.btnResumeAllQueue.addEventListener('click', () => {
-    state.queue.forEach(item => {
-      if (item.status === 'paused') item.status = 'downloading';
-    });
+    state.queue.forEach(item => { if (item.status === 'paused') item.status = 'downloading'; });
     saveQueue();
     renderQueueCards();
-    showToast('Seluruh antrean download dilanjutkan.', 'success');
+    showToast('Antrean dilanjutkan.', 'success');
   });
 
   dom.btnClearCompletedQueue.addEventListener('click', () => {
     state.queue = state.queue.filter(i => i.status !== 'completed');
     saveQueue();
+    updateQueueBadges();
     renderQueueCards();
-    showToast('Tugas yang selesai telah dibersihkan.', 'info');
+    showToast('Tugas selesai dibersihkan.', 'info');
   });
 }
 
 function addToQueue(item) {
-  const pName = item.extractor.toLowerCase().includes('tiktok') ? 'tiktok' : item.extractor.toLowerCase().includes('instagram') ? 'instagram' : 'media';
+  const ext = (item.extractor || '').toLowerCase();
+  const pName = ext.includes('tiktok') ? 'tiktok' : ext.includes('instagram') ? 'instagram' : ext.includes('facebook') ? 'facebook' : ext.includes('hls') ? 'hls' : 'media';
+
   const queueItem = {
     id: `q_${Date.now()}`,
     title: item.title,
     platform: pName,
     resolution: item.quality || '1080p MP4',
     progress: 0,
-    speed: '4.8 MB/s',
-    eta: '12s',
+    speed: '6.4 MB/s',
+    eta: '8s',
     status: 'downloading',
     thumbnail: resolveThumbnailUrl(item.thumbnail, pName, item.title),
     url: item.url,
@@ -1017,110 +865,84 @@ function addToQueue(item) {
   saveQueue();
   updateQueueBadges();
   renderQueueCards();
-
   simulateDownloadProgress(queueItem.id);
 }
 
 function simulateDownloadProgress(taskId) {
-  let timer = setInterval(() => {
+  const timer = setInterval(() => {
     const task = state.queue.find(t => t.id === taskId);
     if (!task || task.status === 'paused' || task.status === 'completed') {
       clearInterval(timer);
       return;
     }
-    task.progress += 10;
+    task.progress += 20;
     if (task.progress >= 100) {
       task.progress = 100;
       task.status = 'completed';
       clearInterval(timer);
-      showToast(`Tugas selesai: ${task.title}`, 'success');
       updateQueueBadges();
     }
     saveQueue();
     renderQueueCards();
-  }, 1000);
+  }, 800);
 }
 
 function renderQueueCards(searchQuery = '', filterPlatform = 'all') {
+  if (!dom.queueCardsContainer) return;
   dom.queueCardsContainer.innerHTML = '';
-  
+
   let list = state.queue;
   if (filterPlatform && filterPlatform !== 'all') {
-    list = list.filter(t => t.platform.includes(filterPlatform));
+    list = list.filter(t => (t.platform || '').includes(filterPlatform));
   }
   if (searchQuery) {
-    list = list.filter(t => t.title.toLowerCase().includes(searchQuery));
+    list = list.filter(t => (t.title || '').toLowerCase().includes(searchQuery));
   }
 
   if (list.length === 0) {
     dom.queueCardsContainer.innerHTML = `
-      <div class="p-6 text-center glass-surface rounded-2xl flex flex-col items-center justify-center gap-1.5">
-        <span class="material-symbols-outlined text-[32px] text-outline">inbox</span>
-        <span class="text-xs sm:text-sm font-semibold text-on-surface">Tidak ada antrean download</span>
-        <span class="text-[11px] text-outline">Tambahkan media dari Universal Downloader atau HLS Muxer</span>
+      <div class="glass-panel rounded-[22px] p-8 text-center">
+        <p class="text-sm font-bold text-slate-800">Belum ada antrean download</p>
+        <p class="text-xs text-slate-500 mt-1">Tambahkan media dari tab Downloader untuk memantau progres di sini.</p>
       </div>
     `;
     return;
   }
 
   list.forEach(task => {
-    const card = document.createElement('article');
-    card.className = 'glass-card rounded-2xl p-3 sm:p-4 transition-all hover:shadow-md flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4';
-
     const isDone = task.status === 'completed';
     const isPaused = task.status === 'paused';
+    const card = document.createElement('div');
+    card.className = 'glass-panel rounded-[22px] p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-3.5';
 
     card.innerHTML = `
-      <div class="relative w-full sm:w-40 lg:w-48 h-28 sm:h-24 rounded-xl overflow-hidden bg-black/10 shrink-0 shadow-inner">
-        <img 
-          src="${task.thumbnail}" 
-          class="w-full h-full object-cover" 
-          alt="Task Thumb"
-          referrerpolicy="no-referrer"
-          onerror="this.onerror=null; this.src=getPlatformFallbackPoster('${task.platform}', '${escapeXml(task.title)}')"
-        />
-        <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/80 backdrop-blur-md text-white text-[9px] font-mono flex items-center gap-1">
-          <span class="w-1.5 h-1.5 rounded-full ${task.platform === 'tiktok' ? 'bg-primary' : 'bg-secondary'}"></span>
-          <span>${task.platform.toUpperCase()}</span>
-        </span>
-        <span class="absolute bottom-2 right-2 px-1.5 py-0.5 rounded bg-black/75 text-white font-mono text-[9px]">
-          ${isDone ? 'DONE' : `${task.progress}%`}
-        </span>
-      </div>
-
-      <div class="flex-1 min-w-0 flex flex-col justify-between gap-1.5">
-        <div class="flex items-start justify-between gap-2">
-          <div class="min-w-0">
-            <h3 class="text-xs sm:text-sm font-bold text-on-surface truncate">${escapeHtml(task.title)}</h3>
-            <p class="text-[11px] text-outline font-mono mt-0.5">${task.resolution} · ${isDone ? 'Completed' : task.speed}</p>
-          </div>
-          <span class="text-xs font-mono font-bold shrink-0 ${isDone ? 'text-secondary' : isPaused ? 'text-tertiary' : 'text-primary'}">
-            ${isDone ? 'SELESAI' : isPaused ? 'DIJEDA' : `${task.progress}%`}
+      <img
+        src="${task.thumbnail}"
+        class="w-full sm:w-28 h-24 sm:h-16 rounded-xl object-cover shrink-0 bg-slate-200"
+        alt="Task"
+        referrerpolicy="no-referrer"
+        onerror="this.onerror=null; this.src=getPlatformFallbackPoster('${escapeXml(task.platform)}', '${escapeXml(task.title)}')"
+      />
+      <div class="flex-1 min-w-0 flex flex-col gap-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <h4 class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(task.title)}</h4>
+          <span class="text-xs font-mono font-bold shrink-0 ${isDone ? 'text-emerald-600' : 'text-indigo-600'}">
+            ${isDone ? 'Selesai' : isPaused ? 'Dijeda' : `${task.progress}%`}
           </span>
         </div>
-
-        <!-- Progress Bar -->
-        <div class="w-full bg-surface-container-high h-2 rounded-full overflow-hidden">
-          <div class="h-full ${isDone ? 'bg-secondary' : 'bg-gradient-to-r from-primary-container to-secondary-container'} rounded-full transition-all duration-300" style="width: ${task.progress}%"></div>
+        <div class="w-full h-2 rounded-full bg-slate-200/80 overflow-hidden">
+          <div class="h-full ${isDone ? 'bg-emerald-500' : 'bg-indigo-600'} rounded-full transition-all" style="width: ${task.progress}%"></div>
         </div>
-
-        <div class="flex items-center justify-between text-[11px] text-outline font-mono">
-          <span>${isDone ? 'Saved to PC' : `ETA: ${task.eta}`}</span>
-          <div class="flex items-center gap-1">
-            ${!isDone ? `
-              <button class="btn-task-pause w-6 h-6 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center justify-center transition-colors">
-                <span class="material-symbols-outlined text-[14px]">${isPaused ? 'play_arrow' : 'pause'}</span>
-              </button>
-            ` : ''}
-            <button class="btn-task-cancel w-6 h-6 rounded-full bg-surface-container hover:bg-error hover:text-white text-on-surface-variant flex items-center justify-center transition-colors" title="Hapus">
-              <span class="material-symbols-outlined text-[14px]">close</span>
-            </button>
+        <div class="flex items-center justify-between text-[11px] text-slate-500">
+          <span>${escapeHtml(task.platform.toUpperCase())} • ${escapeHtml(task.resolution)}</span>
+          <div class="flex items-center gap-1.5">
+            ${!isDone ? `<button type="button" class="btn-task-pause px-2.5 py-0.5 rounded-full glass-pill text-[11px] font-semibold text-slate-700">${isPaused ? 'Resume' : 'Pause'}</button>` : ''}
+            <button type="button" class="btn-task-cancel px-2.5 py-0.5 rounded-full glass-pill text-[11px] font-semibold text-rose-600">Hapus</button>
           </div>
         </div>
       </div>
     `;
 
-    // Pause toggle
     const pauseBtn = card.querySelector('.btn-task-pause');
     if (pauseBtn) {
       pauseBtn.addEventListener('click', () => {
@@ -1131,17 +953,13 @@ function renderQueueCards(searchQuery = '', filterPlatform = 'all') {
       });
     }
 
-    // Cancel / Remove
-    const cancelBtn = card.querySelector('.btn-task-cancel');
-    if (cancelBtn) {
-      cancelBtn.addEventListener('click', () => {
-        state.queue = state.queue.filter(t => t.id !== task.id);
-        saveQueue();
-        updateQueueBadges();
-        renderQueueCards();
-        showToast('Tugas dihapus dari antrean.', 'info');
-      });
-    }
+    card.querySelector('.btn-task-cancel').addEventListener('click', () => {
+      state.queue = state.queue.filter(t => t.id !== task.id);
+      saveQueue();
+      updateQueueBadges();
+      renderQueueCards();
+      showToast('Item dihapus dari antrean.', 'info');
+    });
 
     dom.queueCardsContainer.appendChild(card);
   });
@@ -1153,122 +971,112 @@ function saveQueue() {
 
 function updateQueueBadges() {
   const activeCount = state.queue.filter(i => i.status !== 'completed').length;
-  dom.badgeQueueCount.textContent = activeCount;
-  dom.badgeQueueCountMobile.textContent = activeCount;
-  dom.metricActiveTasks.textContent = activeCount;
+  const doneCount = state.queue.filter(i => i.status === 'completed').length;
+  if (dom.badgeQueueCount) dom.badgeQueueCount.textContent = activeCount;
+  if (dom.metricActiveTasks) dom.metricActiveTasks.textContent = activeCount;
+  if (dom.metricCompletedCount) dom.metricCompletedCount.textContent = doneCount;
 }
 
 // ===================================================================
-// SETTINGS & COOKIE IMPORTER LOGIC
+// SETTINGS & COOKIE IMPORTER
 // ===================================================================
 function initSettingsAndCookies() {
-  // DoH Choices
   document.querySelectorAll('.doh-choice').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.doh-choice').forEach(b => {
-        b.classList.remove('active', 'bg-primary-fixed/40', 'border-primary-fixed');
-        b.classList.add('bg-surface-container-low', 'border-transparent');
-        b.querySelector('.material-symbols-outlined').textContent = 'radio_button_unchecked';
-        b.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-[16px] text-outline';
+        b.classList.remove('active', 'bg-indigo-50', 'border', 'border-indigo-300');
+        b.classList.add('glass-pill');
+        const icon = b.querySelector('.material-symbols-outlined');
+        if (icon) {
+          icon.textContent = 'radio_button_unchecked';
+          icon.className = 'material-symbols-outlined text-[16px] text-slate-400';
+        }
       });
-      btn.classList.add('active', 'bg-primary-fixed/40', 'border-primary-fixed');
-      btn.classList.remove('bg-surface-container-low', 'border-transparent');
-      btn.querySelector('.material-symbols-outlined').textContent = 'check_circle';
-      btn.querySelector('.material-symbols-outlined').className = 'material-symbols-outlined text-[16px] text-primary';
+      btn.classList.add('active', 'bg-indigo-50', 'border', 'border-indigo-300');
+      btn.classList.remove('glass-pill');
+      const activeIcon = btn.querySelector('.material-symbols-outlined');
+      if (activeIcon) {
+        activeIcon.textContent = 'check_circle';
+        activeIcon.className = 'material-symbols-outlined text-[16px] text-indigo-600';
+      }
 
       state.settings.dohProvider = btn.dataset.provider;
-      dom.topDohBadge.textContent = `DoH: ${state.settings.dohProvider === 'google' ? '8.8.8.8' : state.settings.dohProvider === 'cloudflare' ? '1.1.1.1' : '9.9.9.9'}`;
+      const label = state.settings.dohProvider === 'google' ? '8.8.8.8' : state.settings.dohProvider === 'cloudflare' ? '1.1.1.1' : '9.9.9.9';
+      if (dom.topDohBadge) dom.topDohBadge.textContent = `DoH: ${label}`;
+      if (dom.overviewDohText) dom.overviewDohText.textContent = `${state.settings.dohProvider.toUpperCase()} ${label}`;
     });
   });
 
-  // DoH Ping Test
   dom.btnTestDoh.addEventListener('click', async () => {
     setButtonLoading(dom.btnTestDoh, dom.btnTestDohText, true, 'Testing...');
-    dom.dohBenchmarkResult.textContent = 'Menghubungkan ke DoH resolver...';
+    dom.dohBenchmarkResult.textContent = 'Menguji resolusi DoH...';
 
     try {
       const res = await fetch('/api/doh/test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          provider: state.settings.dohProvider,
-          domain: 'instagram.com'
-        })
+        body: JSON.stringify({ provider: state.settings.dohProvider, domain: 'instagram.com' })
       });
-
       const data = await res.json();
       setButtonLoading(dom.btnTestDoh, dom.btnTestDohText, false, 'Test DNS Bypass');
 
       if (data.success) {
-        dom.dohLatencyLabel.textContent = `Ping: ${data.latency_ms}ms`;
-        dom.dohBenchmarkResult.textContent = `DoH ${data.provider.toUpperCase()} sukses bypass ISP! Resolusi: ${data.latency_ms}ms`;
-        showToast(`DoH ${data.provider} aktif: respon ${data.latency_ms}ms!`, 'success');
+        dom.dohLatencyLabel.textContent = `${data.latency_ms}ms`;
+        dom.dohBenchmarkResult.textContent = `DoH ${data.provider.toUpperCase()} aktif (${data.latency_ms}ms)`;
+        showToast(`DoH ${data.provider} terhubung (${data.latency_ms}ms)`, 'success');
       } else {
-        dom.dohBenchmarkResult.textContent = `Uji DoH gagal: ${data.error}`;
-        showToast('Gagal terhubung ke server DoH.', 'error');
+        dom.dohBenchmarkResult.textContent = `Gagal: ${data.error}`;
+        showToast('Gagal menguji DoH.', 'error');
       }
     } catch (err) {
       setButtonLoading(dom.btnTestDoh, dom.btnTestDohText, false, 'Test DNS Bypass');
-      dom.dohBenchmarkResult.textContent = `Kesalahan: ${err.message}`;
+      dom.dohBenchmarkResult.textContent = `Error: ${err.message}`;
     }
   });
 
-  // Thread slider
   dom.threadSlider.addEventListener('input', (e) => {
-    const val = e.target.value;
-    dom.threadValueBadge.textContent = `${val} Threads`;
-    state.settings.threads = parseInt(val, 10);
+    dom.threadValueBadge.textContent = `${e.target.value} Threads`;
+    state.settings.threads = parseInt(e.target.value, 10);
   });
 
-  // Purge cache
   dom.btnPurgeCache.addEventListener('click', async () => {
     try {
       const res = await fetch('/api/cache/purge', { method: 'POST' });
       const data = await res.json();
-      showToast(data.message || 'Cache berhasil dibersihkan!', 'success');
+      showToast(data.message || 'Cache dibersihkan!', 'success');
     } catch (err) {
-      showToast(`Error purge cache: ${err.message}`, 'error');
+      showToast(`Error: ${err.message}`, 'error');
     }
   });
 
-  // Cookie File Browse
-  dom.btnBrowseCookieFile.addEventListener('click', () => {
-    dom.cookieFileInput.click();
-  });
+  dom.btnBrowseCookieFile.addEventListener('click', () => dom.cookieFileInput.click());
 
   dom.cookieFileInput.addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-
     const formData = new FormData();
     formData.append('file', file);
-
     showToast('Mengunggah cookies.txt...', 'info');
 
     try {
-      const res = await fetch('/api/cookies/upload', {
-        method: 'POST',
-        body: formData
-      });
+      const res = await fetch('/api/cookies/upload', { method: 'POST', body: formData });
       const data = await res.json();
       if (data.success) {
         showToast(data.message, 'success');
         checkCookieStatus();
       } else {
-        showToast(data.detail || 'Gagal mengimpor cookies.', 'error');
+        showToast(data.detail || 'Gagal mengimpor cookie.', 'error');
       }
     } catch (err) {
-      showToast(`Error upload cookie: ${err.message}`, 'error');
+      showToast(`Error: ${err.message}`, 'error');
     }
   });
 
-  // Cookie Paste Toggle
   dom.btnToggleCookiePaste.addEventListener('click', () => {
     dom.cookiePasteContainer.classList.toggle('hidden');
     dom.cookiePasteContainer.classList.toggle('flex');
   });
 
-  // Cookie Text Save
   dom.btnSaveCookieText.addEventListener('click', async () => {
     const text = dom.cookieTextInput.value.trim();
     if (!text) {
@@ -1293,13 +1101,12 @@ function initSettingsAndCookies() {
         showToast(data.detail || 'Gagal menyimpan cookie.', 'error');
       }
     } catch (err) {
-      showToast(`Error save cookie: ${err.message}`, 'error');
+      showToast(`Error: ${err.message}`, 'error');
     }
   });
 
-  // Delete cookies
   dom.btnDeleteCookies.addEventListener('click', async () => {
-    if (!confirm('Hapus file cookies.txt?')) return;
+    if (!confirm('Hapus session cookies.txt?')) return;
     try {
       const res = await fetch('/api/cookies', { method: 'DELETE' });
       const data = await res.json();
@@ -1310,7 +1117,6 @@ function initSettingsAndCookies() {
     }
   });
 
-  // Save all settings
   dom.btnSaveAllSettings.addEventListener('click', () => {
     state.settings.downloadFolder = dom.inputDownloadFolder.value.trim();
     state.settings.customDoh = dom.customDohInput.value.trim();
@@ -1319,10 +1125,10 @@ function initSettingsAndCookies() {
     localStorage.setItem('omnifetch_folder', state.settings.downloadFolder);
     localStorage.setItem('omnifetch_doh_provider', state.settings.dohProvider);
     localStorage.setItem('omnifetch_custom_doh', state.settings.customDoh);
-    localStorage.setItem('omnifetch_threads', state.settings.threads);
+    localStorage.setItem('omnifetch_threads', String(state.settings.threads));
 
-    dom.labelDownloadFolder.textContent = state.settings.downloadFolder;
-    showToast('Konfigurasi berhasil disimpan!', 'success');
+    if (dom.labelDownloadFolder) dom.labelDownloadFolder.textContent = state.settings.downloadFolder;
+    showToast('Pengaturan disimpan!', 'success');
   });
 }
 
@@ -1333,46 +1139,44 @@ async function checkCookieStatus() {
     state.cookies = data;
 
     if (data.active) {
-      dom.cookieStatusBadge.textContent = 'Active Session';
-      dom.cookieStatusBadge.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-secondary text-white font-bold';
-      dom.cookieStatusDot.className = 'w-2 h-2 rounded-full bg-secondary animate-pulse';
-      dom.cookieDetailsTitle.textContent = `Aktif: ${data.total_cookies} Cookies Terdaftar`;
+      dom.cookieStatusBadge.textContent = 'Active';
+      dom.cookieStatusBadge.className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold shrink-0';
+      dom.cookieStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+      dom.cookieDetailsTitle.textContent = `${data.total_cookies} Cookies Aktif`;
       dom.cookieSizeText.textContent = `${(data.size_bytes / 1024).toFixed(1)} KB`;
 
-      dom.topCookiePill.className = 'hidden md:flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border bg-secondary/10 border-secondary/30 text-secondary cursor-pointer';
-      dom.topCookieText.textContent = `Cookies: ${data.total_cookies} Aktif (IG/FB)`;
+      if (dom.topCookieDot) dom.topCookieDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+      if (dom.topCookieText) dom.topCookieText.textContent = `Cookies: ${data.total_cookies} Aktif`;
+      if (dom.overviewCookieText) dom.overviewCookieText.textContent = `${data.total_cookies} Cookies Aktif`;
+      if (dom.metalCookieStateBadge) dom.metalCookieStateBadge.textContent = 'Session Active';
+      if (dom.metalCookieCta) dom.metalCookieCta.textContent = 'Kelola Cookie';
 
       if (data.domains && data.domains.length > 0) {
-        dom.cookieDomainsStrip.innerHTML = data.domains.map(d => `<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-mono text-[9px]">${escapeHtml(d)}</span>`).join('');
+        dom.cookieDomainsStrip.innerHTML = data.domains.map(d => `<span class="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">${escapeHtml(d)}</span>`).join('');
       }
     } else {
-      dom.cookieStatusBadge.textContent = 'Not Configured';
-      dom.cookieStatusBadge.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-medium';
-      dom.cookieStatusDot.className = 'w-2 h-2 rounded-full bg-outline-variant';
-      dom.cookieDetailsTitle.textContent = 'Belum Ada Cookies (Mode Publik)';
+      dom.cookieStatusBadge.textContent = 'Kosong';
+      dom.cookieStatusBadge.className = 'px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[10px] font-bold shrink-0';
+      dom.cookieStatusDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+      dom.cookieDetailsTitle.textContent = 'Belum Ada Cookies';
       dom.cookieSizeText.textContent = '0 Bytes';
 
-      dom.topCookiePill.className = 'hidden md:flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium border bg-surface-container-low border-outline-variant/20 text-on-surface-variant cursor-pointer';
-      dom.topCookieText.textContent = 'Cookies: Kosong';
+      if (dom.topCookieDot) dom.topCookieDot.className = 'w-2 h-2 rounded-full bg-slate-400';
+      if (dom.topCookieText) dom.topCookieText.textContent = 'Cookies: Kosong';
+      if (dom.overviewCookieText) dom.overviewCookieText.textContent = 'Public Mode';
+      if (dom.metalCookieStateBadge) dom.metalCookieStateBadge.textContent = 'Public Mode';
+      if (dom.metalCookieCta) dom.metalCookieCta.textContent = 'Import Cookie';
     }
   } catch (err) {
-    console.error('Check cookie status error', err);
+    console.error('Cookie status error:', err);
   }
 }
 
-function resetSettingsDefaults() {
-  dom.threadSlider.value = 8;
-  dom.threadValueBadge.textContent = '8 Threads';
-  dom.inputDownloadFolder.value = 'D:\\Rizkia\\Project Software\\Video Downloader\\Downloads';
-  showToast('Pengaturan dikembalikan ke default.', 'info');
-}
-
 // ===================================================================
-// DOWNLOAD EXECUTION HELPERS
+// DOWNLOAD & MODAL HELPERS
 // ===================================================================
 async function saveItemToLocal(item, notify = true) {
-  if (notify) showToast(`Menyimpan media: ${item.title}...`, 'info');
-
+  if (notify) showToast(`Menyimpan: ${item.title}...`, 'info');
   try {
     const res = await fetch('/api/save-local', {
       method: 'POST',
@@ -1384,19 +1188,9 @@ async function saveItemToLocal(item, notify = true) {
         destination_folder: state.settings.downloadFolder
       })
     });
-
     const data = await res.json();
     if (data.success) {
-      if (notify) showToast(`Berhasil disimpan! (${data.size_mb} MB) -> ${data.filename}`, 'success');
-      addToHistory({
-        title: data.filename || item.title,
-        platform: item.extractor || 'Media',
-        size: `${data.size_mb} MB`,
-        duration: item.duration || '00:30',
-        thumbnail: item.thumbnail,
-        url: item.url,
-        time: new Date().toLocaleTimeString()
-      });
+      if (notify) showToast(`Tersimpan (${data.size_mb} MB): ${data.filename}`, 'success');
       return true;
     } else {
       if (notify) showToast(`Gagal: ${data.message || data.error}`, 'error');
@@ -1416,40 +1210,31 @@ function triggerBrowserDownload(item) {
   });
   if (item.referer) params.set('referer', item.referer);
 
-  const dlUrl = `/api/download?${params.toString()}`;
-  showToast(`Mulai streaming download: ${item.title}`, 'info');
-
   const a = document.createElement('a');
-  a.href = dlUrl;
+  a.href = `/api/download?${params.toString()}`;
   a.setAttribute('download', item.title);
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
+  showToast(`Mengunduh via browser: ${item.title}`, 'info');
 }
 
-// ===================================================================
-// PREVIEW MODAL
-// ===================================================================
 function initPreviewModal() {
   dom.btnClosePreviewModal.addEventListener('click', closePreviewModal);
   dom.previewModal.addEventListener('click', (e) => {
     if (e.target === dom.previewModal) closePreviewModal();
   });
-
   dom.btnModalSaveLocal.addEventListener('click', () => {
-    if (state.activeItem) {
-      saveItemToLocal(state.activeItem);
-    }
+    if (state.activeItem) saveItemToLocal(state.activeItem);
   });
 }
 
 function openPreviewModal(item) {
   dom.previewModalTitle.textContent = item.title;
-  dom.previewModalSubtitle.textContent = `Platform: ${item.extractor} · Format: ${item.format.toUpperCase()}`;
-  dom.previewModalDetails.textContent = `${item.size_human || 'Direct'} · ${item.quality || 'HD Source'}`;
+  dom.previewModalSubtitle.textContent = `${item.extractor || 'Stream'} • ${(item.format || 'mp4').toUpperCase()}`;
+  dom.previewModalDetails.textContent = `${item.size_human || 'Direct'} • ${item.quality || 'HD'}`;
 
   const previewSrc = `/api/preview?url=${encodeURIComponent(item.url)}&referer=${encodeURIComponent(item.referer || '')}&doh=${state.settings.useDoh}`;
-
   if (item.media_type === 'image') {
     dom.modalVideoPlayer.classList.add('hidden');
     dom.modalVideoPlayer.pause();
@@ -1462,7 +1247,6 @@ function openPreviewModal(item) {
     dom.modalVideoPlayer.load();
     dom.modalVideoPlayer.play().catch(() => {});
   }
-
   dom.previewModal.classList.remove('hidden');
   dom.previewModal.classList.add('flex');
 }
@@ -1475,59 +1259,30 @@ function closePreviewModal() {
   dom.previewModal.classList.remove('flex');
 }
 
-// ===================================================================
-// UTILITY FUNCTIONS & TOAST
-// ===================================================================
-function showToast(message, type = 'info') {
-  const toast = document.createElement('div');
-  const bg = type === 'success' 
-    ? 'bg-primary-container text-white shadow-md' 
-    : type === 'error' 
-      ? 'bg-error text-white shadow-md' 
-      : 'bg-surface-container-lowest/95 text-on-surface border border-white/80 shadow-lg';
-      
-  const icon = type === 'success' ? 'check_circle' : type === 'error' ? 'error' : 'info';
-
-  toast.className = `p-2.5 sm:p-3 rounded-2xl flex items-center gap-2 text-xs font-semibold backdrop-blur-xl transition-all duration-300 pointer-events-auto transform translate-y-2 opacity-0 ${bg}`;
-  toast.innerHTML = `
-    <span class="material-symbols-outlined text-[17px] shrink-0">${icon}</span>
-    <span class="truncate flex-1">${escapeHtml(message)}</span>
-  `;
-
-  dom.toastContainer.appendChild(toast);
-
-  requestAnimationFrame(() => {
-    toast.classList.remove('translate-y-2', 'opacity-0');
-  });
-
-  setTimeout(() => {
-    toast.classList.add('opacity-0', 'translate-y-2');
-    setTimeout(() => toast.remove(), 300);
-  }, 4000);
+let toastTimer;
+function showToast(message) {
+  if (!dom.toast) return;
+  dom.toast.textContent = message;
+  dom.toast.classList.remove('opacity-0', 'translate-y-2');
+  dom.toast.classList.add('opacity-100', 'translate-y-0');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    dom.toast.classList.add('opacity-0', 'translate-y-2');
+    dom.toast.classList.remove('opacity-100', 'translate-y-0');
+  }, 2800);
 }
 
 function setButtonLoading(button, textElement, isLoading, text) {
-  if (isLoading) {
-    button.disabled = true;
-    button.classList.add('opacity-75', 'cursor-not-allowed');
-    if (textElement) textElement.textContent = text;
-  } else {
-    button.disabled = false;
-    button.classList.remove('opacity-75', 'cursor-not-allowed');
-    if (textElement) textElement.textContent = text;
-  }
+  if (!button) return;
+  button.disabled = isLoading;
+  button.classList.toggle('opacity-75', isLoading);
+  button.classList.toggle('cursor-not-allowed', isLoading);
+  if (textElement) textElement.textContent = text;
 }
 
 function addToHistory(item) {
   state.history.unshift(item);
   if (state.history.length > 20) state.history.pop();
   localStorage.setItem('omnifetch_history', JSON.stringify(state.history));
-  renderRecentCards();
-}
-
-function escapeHtml(str) {
-  if (!str) return '';
-  return str.replace(/[&<>'"]/g, 
-    tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
-  );
+  renderRecentTable();
 }
